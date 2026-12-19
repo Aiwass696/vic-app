@@ -465,7 +465,15 @@
       location.hostname === '127.0.0.1' ||
       location.hostname.endsWith('.local')
     )) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        try { reg.update(); } catch (_) {}
+      }).catch(() => {});
+      let __swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (__swReloading) return;
+        __swReloading = true;
+        location.reload();
+      });
     }
 
     function toast(msg) {
@@ -956,7 +964,11 @@
           ` : ''}
         `;
       } else if (toolSub === 'photos') {
-        const allItems = [...(catalog.truck || []), ...(catalog.shop133 || [])];
+        const allItems = [...(catalog.truck || []), ...(catalog.shop133 || [])].filter((it) =>
+          !['BULK_YELLOW_TAG', 'BULK_NAOU_FORM', 'BULK_CAPTURE_FORM'].includes(it.location) &&
+          !['T1-113', 'CL3-128'].includes(it.no) &&
+          !/^(Open |Reserve and bulk)/i.test(it.desc || '')
+        );
         const missing = allItems.filter((it) => !it.photo && !customPhotoPreview[`${it.space}:${it.no}`]);
         const covered = allItems.length - missing.length;
         const pct = allItems.length ? Math.round((covered / allItems.length) * 100) : 100;
