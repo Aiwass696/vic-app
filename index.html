@@ -1499,6 +1499,29 @@
       } else if (msg.type === 'TRUCK_DB_CAPTURED' && msg.payload) {
         window.VICCloud.pushSpaceSnapshot('truck', msg.payload);
         toast('Truck database snapshot pushed to Supabase!');
+      } else if (msg.type === 'TRUCK_QTY_CHANGED' && msg.payload) {
+        window.VICCloud.applySlocCounts('truck', [{
+          key: msg.payload.key || msg.payload.sap,
+          sap: msg.payload.sap || '',
+          old: msg.payload.old || msg.payload.key || '',
+          qty: msg.payload.qty,
+          desc: msg.payload.desc || ''
+        }], {
+          date: new Date().toISOString().slice(0, 10),
+          source: 'Direct Edit (#' + (msg.payload.old || msg.payload.key || msg.payload.sap) + ')'
+        });
+        toast(`Updated #${msg.payload.old || msg.payload.key} → Qty ${msg.payload.qty}`);
+      } else if (msg.type === 'SHOP133_QTY_CHANGED' && msg.payload) {
+        window.VICCloud.applySlocCounts('shop133', [{
+          key: msg.payload.no,
+          qty: msg.payload.qty,
+          baseQty: msg.payload.baseQty,
+          desc: msg.payload.desc || ''
+        }], {
+          date: new Date().toISOString().slice(0, 10),
+          source: 'Shop 133 Direct Edit (#' + msg.payload.no + ')'
+        });
+        toast(`Updated Shop 133 #${msg.payload.no} → Qty ${msg.payload.qty}`);
       } else if (msg.type === 'SPACE_READY') {
         postToSpace('SET_OUTDOOR', document.body.classList.contains('outdoor'));
         if (msg.payload && msg.payload.space === 'shop133') {

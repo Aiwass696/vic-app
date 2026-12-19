@@ -489,6 +489,7 @@ window.showTruckLoadError = function (error) {
 <meta name="apple-mobile-web-app-title" content="VIC">
 <meta name="theme-color" content="#090d14">
 <script src="./vic-v11-bridge.js"></script>
+<script src="./vic-live-qty.js"></script>
 
 </head>
 <body class="text-slate-100">
@@ -3399,7 +3400,7 @@ function openInspector(id) {
   pill.style.color = "#ffffff";
 
   document.getElementById("insp-title").textContent = d.title;
-  document.getElementById("insp-sub").textContent = d.sub;
+  const __iSum = window.VICLiveQty ? window.VICLiveQty.locSummary(d) : null; document.getElementById("insp-sub").textContent = d.sub + (__iSum && __iSum.parts ? ` · ${__iSum.parts} parts · ${__iSum.units.toLocaleString()} units${__iSum.zeroCount ? ` · ${__iSum.zeroCount} out` : ""}` : "");
 
   let html = organizerRow(id) + locSpecHTML(id) + locPhotoRow(id);
   d.groups.forEach(g => {
@@ -3407,7 +3408,7 @@ function openInspector(id) {
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3">
         <h3 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">${g[0]}</h3>
         <ul class="space-y-1 text-xs text-slate-200">
-          ${g[1].map(line => { const pn = partNumber(line); return `<li class="flex items-start gap-2.5 py-1.5">${thumbHTML(partKey(line), line, "width:56px;height:56px")}<span class="min-w-0 flex-1">${line}${pn ? `<div class="mt-1.5 rounded-lg border border-slate-700 bg-slate-950/70 px-2 py-1.5"><div class="text-[10px] uppercase tracking-wide text-sky-300 font-bold">Part Number / Barcode</div><svg data-barcode-value="${esc(pn)}" role="img" aria-label="Barcode for part number ${esc(pn)}" style="display:block;width:100%;max-width:230px;height:42px;background:white;margin-top:4px"></svg><div class="font-mono text-sm tracking-wider text-white">${esc(pn)}</div></div>` : ""}</span></li>`; }).join("")}
+          ${g[1].map(line => { const pn = partNumber(line); const pk = partKey(line); const cleanLine = window.VICLiveQty ? window.VICLiveQty.stripHardcodedQty(line) : line; const qBadge = window.VICLiveQty ? window.VICLiveQty.badgeHTML(pk, line, false) : ""; return `<li class="flex items-start gap-2.5 py-1.5">${thumbHTML(pk, cleanLine, "width:56px;height:56px")}<span class="min-w-0 flex-1"><div>${cleanLine}</div>${qBadge ? `<div class="mt-1">${qBadge}</div>` : ""}${pn ? `<div class="mt-1.5 rounded-lg border border-slate-700 bg-slate-950/70 px-2 py-1.5"><div class="text-[10px] uppercase tracking-wide text-sky-300 font-bold">Part Number / Barcode</div><svg data-barcode-value="${esc(pn)}" role="img" aria-label="Barcode for part number ${esc(pn)}" style="display:block;width:100%;max-width:230px;height:42px;background:white;margin-top:4px"></svg><div class="font-mono text-sm tracking-wider text-white">${esc(pn)}</div></div>` : ""}</span></li>`; }).join("")}
         </ul>
       </div>
     `;
@@ -3459,7 +3460,7 @@ function handleHover(clientX, clientY) {
       ttBadge.textContent = st.label;
       ttBadge.style.backgroundColor = st.bg;
       ttBadge.style.color = "#fff";
-      ttSub.textContent = d.sub;
+      const __ls = window.VICLiveQty ? window.VICLiveQty.locSummary(d) : null; ttSub.textContent = d.sub + (__ls && __ls.parts ? ` · ${__ls.units.toLocaleString()} units` : "");
       ttPreview.textContent = d.groups[0] ? d.groups[0][1].slice(0, 2).join(" · ") : "";
     }
 
@@ -3692,11 +3693,20 @@ function allParts() {
 function renderCatalog() {
   const q = $("cat-search").value.trim().toLowerCase(), f = $("cat-filter").value;
   const all = allParts();
-  $("cat-count").textContent = `${all.filter(p => hasPhoto(p.key)).length} of ${all.length} parts photographed`;
+  const __catUnits = window.VICLiveQty ? all.reduce((acc, p) => acc + (Number(window.VICLiveQty.get(p.key, p.line)) || 0), 0) : 0; $("cat-count").textContent = `${all.filter(p => hasPhoto(p.key)).length} of ${all.length} photographed` + (__catUnits ? ` · ${__catUnits.toLocaleString()} units` : "");
   const list = all.filter(p => (!q || (p.line + " " + p.locs.join(" ")).toLowerCase().includes(q)) && (f === "all" || (f === "have") === hasPhoto(p.key)));
-  $("cat-grid").innerHTML = list.map(p => `<div class="bg-slate-900 border border-slate-700 rounded-2xl p-2.5 flex flex-col gap-2">${thumbHTML(p.key, p.line, "width:100%;aspect-ratio:1/1")}<p class="text-[11px] leading-snug text-slate-200">${p.line}</p><div class="flex flex-wrap gap-1">${p.decal ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[10px] font-semibold text-amber-300">Decal · spiral book</span>' : ""}${p.locs.map(l => `<button data-goto="${l}" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[10px] font-semibold text-sky-300">${l}</button>`).join("")}</div></div>`).join("") || '<p class="text-slate-400 text-sm">No parts match.</p>';
+  $("cat-grid").innerHTML = list.map(p => `<div class="bg-slate-900 border border-slate-700 rounded-2xl p-2.5 flex flex-col gap-2">${thumbHTML(p.key, p.line, "width:100%;aspect-ratio:1/1")}<p class="text-[11px] leading-snug text-slate-200">${window.VICLiveQty ? window.VICLiveQty.stripHardcodedQty(p.line) : p.line}</p><div class="flex flex-wrap items-center gap-1">${window.VICLiveQty ? window.VICLiveQty.badgeHTML(p.key, p.line, true) : ""}${p.decal ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[10px] font-semibold text-amber-300">Decal · spiral book</span>' : ""}${p.locs.map(l => `<button data-goto="${l}" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[10px] font-semibold text-sky-300">${l}</button>`).join("")}</div></div>`).join("") || '<p class="text-slate-400 text-sm">No parts match.</p>';
 }
 function closeCatalog() { $("catalog").classList.add("hidden"); }
+window.__vicRefreshTruckQtyViews = function () {
+  if (selectedId && !$("inspector-panel").classList.contains("hidden")) {
+    const st = $("insp-body").scrollTop;
+    openInspector(selectedId);
+    $("insp-body").scrollTop = st;
+  }
+  if (!$("catalog").classList.contains("hidden")) renderCatalog();
+  if (!$("book").classList.contains("hidden")) renderBook();
+};
 function gotoLoc(id) { closeCatalog(); if (drawers[id]) { selectDrawerLoc(id); return; } openInspector(id); goToCameraPreset(id.startsWith("CL") ? "closet" : "bulkhead"); }
 
 $("open-catalog-btn").onclick = () => { renderCatalog(); $("catalog").classList.remove("hidden"); };
@@ -3744,10 +3754,10 @@ const BOOK_ITEMS = [{"key": "24172", "line": "DECAL BARQS RB LEV 6/SH", "type": 
 let bookLarge = false;
 function renderBook() {
   const q = $("book-search").value.trim().toLowerCase(), f = $("book-filter").value;
-  $("book-count").textContent = `${BOOK_ITEMS.filter(p => hasPhoto(p.key)).length} of ${BOOK_ITEMS.length} photographed`;
+  const __bkUnits = window.VICLiveQty ? BOOK_ITEMS.reduce((acc, p) => acc + (Number(window.VICLiveQty.get(p.key, p.line)) || 0), 0) : 0; $("book-count").textContent = `${BOOK_ITEMS.filter(p => hasPhoto(p.key)).length} of ${BOOK_ITEMS.length} photographed` + (__bkUnits ? ` · ${__bkUnits.toLocaleString()} units` : "");
   const list = BOOK_ITEMS.filter(p => (!q || (p.line + " " + p.key + " " + p.type).toLowerCase().includes(q)) &&
     (f === "all" || f === p.type || (f === "have" && hasPhoto(p.key)) || (f === "missing" && !hasPhoto(p.key))));
-  $("book-grid").innerHTML = list.map(p => `<div class="rounded-2xl p-2.5 flex flex-col gap-2" style="background:#1d0b0f;border:1px solid #5c1a22">${thumbHTML(p.key, p.line, "width:100%;aspect-ratio:1/1")}<p class="${bookLarge ? "text-sm" : "text-[11px]"} leading-snug text-slate-100">${p.line}</p><div class="flex flex-wrap gap-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.type === "Linetape" ? "bg-amber-900/60 text-amber-200" : "bg-red-900/60 text-red-200"}">${p.type}</span><span class="px-2 py-0.5 rounded-full bg-black/40 text-[10px] text-slate-300">#${p.key}</span></div></div>`).join("") || '<p class="text-slate-400 text-sm">Nothing matches.</p>';
+  $("book-grid").innerHTML = list.map(p => `<div class="rounded-2xl p-2.5 flex flex-col gap-2" style="background:#1d0b0f;border:1px solid #5c1a22">${thumbHTML(p.key, p.line, "width:100%;aspect-ratio:1/1")}<p class="${bookLarge ? "text-sm" : "text-[11px]"} leading-snug text-slate-100">${p.line}</p><div class="flex flex-wrap items-center gap-1">${window.VICLiveQty ? window.VICLiveQty.badgeHTML(p.key, p.line, true) : ""}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.type === "Linetape" ? "bg-amber-900/60 text-amber-200" : "bg-red-900/60 text-red-200"}">${p.type}</span><span class="px-2 py-0.5 rounded-full bg-black/40 text-[10px] text-slate-300">#${p.key}</span></div></div>`).join("") || '<p class="text-slate-400 text-sm">Nothing matches.</p>';
 }
 function openBook() { renderBook(); $("book").classList.remove("hidden"); }
 $("book-close").onclick = () => $("book").classList.add("hidden");

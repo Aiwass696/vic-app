@@ -145,8 +145,9 @@
     window.parts.forEach((p) => {
       if (p._baseQty === undefined) p._baseQty = p.qty;
       const delta = Number(overrides[p.no] || 0);
-      p.qty = Math.max(0, p._baseQty + delta);
+      const nextQ = Math.max(0, p._baseQty + delta); if (p.qty !== nextQ) { p.qty = nextQ; if (typeof window.redrawBinLabel === 'function') window.redrawBinLabel(p); }
     });
+    if (typeof window.updateShopStat === 'function') { try { window.updateShopStat(); } catch (_) {} }
     if (typeof window.refreshPhotos === 'function') {
       try { window.refreshPhotos(); } catch (_) {}
     }
@@ -278,7 +279,13 @@
             }
           }
           txW.objectStore('meta').put({ key: 'slocBaselineApplied', value: verifiedDate || new Date().toISOString().slice(0, 10) });
-          txW.oncomplete = () => { db.close(); resolve(true); };
+          txW.oncomplete = () => {
+            db.close();
+            if (window.VICLiveQty && typeof window.VICLiveQty.reloadFromStorage === 'function') {
+              window.VICLiveQty.reloadFromStorage();
+            }
+            resolve(true);
+          };
           txW.onerror = () => { db.close(); resolve(false); };
         };
       };
@@ -292,6 +299,9 @@
     switch (msg.type) {
       case 'APPLY_TRUCK_SLOC':
         await applyTruckSlocCounts(msg.payload);
+        if (window.VICLiveQty && typeof window.VICLiveQty.reloadFromStorage === 'function') {
+          window.VICLiveQty.reloadFromStorage();
+        }
         break;
       case 'FOCUS_TARGET':
         focusTarget(msg.payload);
