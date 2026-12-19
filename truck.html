@@ -3,7 +3,7 @@
 <head>
 <script id="v10-head-dblclick-shield">
 (function () {
-  var lastClick = { time: 0, x: 0, y: 0 };
+  var lastClick = { time: 0, x: 0, y: 0, target: null };
   var suppressUntil = 0;
 
   function isCanvasTarget(el) {
@@ -13,9 +13,17 @@
     return !!(el.closest && el.closest("#canvas-container"));
   }
 
-  function fireV10(x, y, e) {
+  function snapTarget(x, y) {
+    try {
+      return typeof window.__V10_HIT_TARGET === "function" ? window.__V10_HIT_TARGET(x, y) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function fireV10(x, y, e, savedTarget) {
     if (typeof window.__V10_HANDLE_DBLCLICK !== "function") return false;
-    var handled = window.__V10_HANDLE_DBLCLICK(x, y);
+    var handled = window.__V10_HANDLE_DBLCLICK(x, y, savedTarget || null);
     if (handled) {
       suppressUntil = performance.now() + 900;
       e.preventDefault();
@@ -31,10 +39,12 @@
     var now = performance.now();
     var dist = Math.hypot(e.clientX - lastClick.x, e.clientY - lastClick.y);
     if ((now - lastClick.time) < 440 && dist < 34) {
+      var saved = lastClick.target;
       lastClick.time = 0;
-      fireV10(e.clientX, e.clientY, e);
+      lastClick.target = null;
+      fireV10(e.clientX, e.clientY, e, saved);
     } else {
-      lastClick = { time: now, x: e.clientX, y: e.clientY };
+      lastClick = { time: now, x: e.clientX, y: e.clientY, target: snapTarget(e.clientX, e.clientY) };
     }
   }, true);
 
@@ -46,7 +56,7 @@
       e.stopImmediatePropagation();
       return;
     }
-    fireV10(e.clientX, e.clientY, e);
+    fireV10(e.clientX, e.clientY, e, lastClick.target);
   }, true);
 
   // Block trailing mousedown / pointerup / mouseup / click / touchend after our double-click triggers
@@ -395,7 +405,34 @@ window.showTruckLoadError = function (error) {
     font-size: 11px;
     font-weight: 700;
   }
+  .scan-card-loc-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .scan-card-loc-row .scan-card-loc {
+    margin-bottom: 0;
+  }
+  .scan-sheet-page .vic-qty-ctrl {
+    background: #e0f2fe !important;
+    border-color: #38bdf8 !important;
+    color: #0369a1 !important;
+  }
+  .scan-sheet-page .vic-qty-ctrl.vic-qty-zero {
+    background: #fee2e2 !important;
+    border-color: #f87171 !important;
+    color: #b91c1c !important;
+  }
+  .scan-sheet-page .vic-qty-ctrl button[data-qty-act="bump"] {
+    background: #0f172a !important;
+    color: #ffffff !important;
+  }
   @media print {
+    .scan-sheet-page .vic-qty-ctrl button[data-qty-act="bump"] {
+      display: none !important;
+    }
     @page { size: letter portrait; margin: 0.35in; }
     html, body {
       height: auto !important;
@@ -1686,6 +1723,9 @@ function build5060Cabinet(prefix, xCenter, zBack, cabW = 0.76) {
     dg.add(tagMesh);
 
     registerInteractive(id, drawerFace);
+    handle.userData.locId = id;
+    tagMesh.userData.locId = id;
+    interactables.push(handle, tagMesh);
     registerDrawer(id, prefix, dg, cabW - 0.044, dh - 0.008, cabD, cabD / 2 + 0.014, curY);
     curY -= dh / 2 + 0.005;
   });
@@ -1802,6 +1842,9 @@ function buildWorkbenchCabinetC(xCenter, zBack) {
     dg.add(tagMesh);
 
     registerInteractive(id, drawerFace);
+    handle.userData.locId = id;
+    tagMesh.userData.locId = id;
+    interactables.push(handle, tagMesh);
     registerDrawer(id, "C", dg, wbW - 0.084, dh - 0.007, wbD, wbD / 2 - 0.004, curY);
     curY -= dh / 2 + 0.004;
   }
@@ -2206,9 +2249,9 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
             "TUBING, TYGON S3 B-44-4X 1/4 X 7/16, 50' IB \u00b7 #133600 (Mat: 150011378)",
             "TUBING FS .265IDX.420OD 500FT RL \u00b7 #125040 (Mat: 150017195 \u00b7 Qty: 330)",
             "TUBING, NON BARRIER, .380ODX.265ID, 500FT \u00b7 #162245 (Mat: 150083280)",
-            "TUBING, 3/8, FS, .380IDX.535OD, 300FT \u00b7 #125042 (Mat: 150017193 \u00b7 Qty: 205)",
-            "TUBING, NON BAR/HS, .535ODX.380ID, 300FT, GRAY \u00b7 #162243 (Mat: 150083281 \u00b7 Qty: 294)",
-            "TUBING, TYGON S3 B-44-4X 3/8 X 5/8, 25FT BIB / 50FT IB \u00b7 #133594 / #133595"
+            "TUBING, 3/8, FS, .380IDX.535OD, 300FT \u00b7 #125042 (Mat: 150017193 \u00b7 Qty: 140)",
+            "TUBING, NON BAR/HS, .535ODX.380ID, 300FT, GRAY \u00b7 #162243 (Mat: 150083281 \u00b7 Qty: 244)",
+            "TUBING, TYGON S3 B-44-4X 3/8 X 5/8, 25FT BIB / 50FT IB \u00b7 #133594 / #133595 (Mat: 150011384 \u00b7 Qty: 50)"
           ]]
         ]
       };
@@ -2219,10 +2262,12 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
         groups: [
           ["1/2\" (.510\" ID), Drain & 16-Line Trunk Tubing", [
             "TUBING, 1/2, FS, .510IDX.675OD, 300FT \u00b7 #125045 (Mat: 150017190)",
-            "TUBING, NON BAR/HS, .675ODX.510ID, 300FT, GRAY \u00b7 #162244 (Mat: 150083282 \u00b7 Qty: 345)",
+            "TUBING, NON BAR/HS, .675ODX.510ID, 300FT, GRAY \u00b7 #162244 (Mat: 150083282 \u00b7 Qty: 299)",
             "TUBING DRAIN 1/2ID X 3/4OD 100FT \u00b7 #15512 (Mat: 150032530 \u00b7 Qty: 62)",
+            "TUBING DRAIN 3/4 X 1 CORRUGATED \u00b7 #114028 (Mat: 150023188 \u00b7 Qty: 100)",
             "TUBING, DRAIN, 1 X 1 1/4 CORRUGATED, GREY \u00b7 #114029 (Mat: 150023187 \u00b7 Qty: 59)",
-            "TUBING FS 16LN 13-3/8 3-1/2BLK RED \u00b7 #125121 (Mat: 150017124 \u00b7 Qty: 500)"
+            "TUBING FS 16LN 13-3/8 3-1/2BLK RED \u00b7 #125121 (Mat: 150017124 \u00b7 Qty: 500)",
+            "TUBING FS 16LN 14-3/8 2-1/2 RE \u00b7 #125124 (Mat: 150017121 \u00b7 Qty: 160)"
           ]]
         ]
       };
@@ -2320,15 +2365,31 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
       }
       if (rawLine) keys.push(rawLine);
 
+      const isPhotoSrc = (v) => typeof v === "string" && (
+        v.startsWith("data:image") || v.startsWith("http") || v.startsWith("blob:") || v.startsWith("./") || v.startsWith("/")
+      );
+
       try {
-        const detectedMap = (typeof REMOTE_PHOTOS !== "undefined" ? REMOTE_PHOTOS : null);
-        if (detectedMap && typeof detectedMap === "object") {
+        if (typeof photoCache !== "undefined" && photoCache && typeof photoCache.get === "function") {
+          for (const k of keys) {
+            const v = photoCache.get(k);
+            if (isPhotoSrc(v)) return v;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const maps = [];
+        if (typeof REMOTE_PHOTOS !== "undefined" && REMOTE_PHOTOS) maps.push(REMOTE_PHOTOS);
+        if (typeof SEED_PHOTOS !== "undefined" && SEED_PHOTOS) maps.push(SEED_PHOTOS);
+        for (const detectedMap of maps) {
+          if (typeof detectedMap !== "object") continue;
           for (const k of keys) {
             const v = detectedMap[k];
-            if (typeof v === "string" && (v.startsWith("data:image") || v.startsWith("http") || v.startsWith("blob:"))) return v;
+            if (isPhotoSrc(v)) return v;
             if (v && typeof v === "object") {
               const img = v.img || v.photo || v.src || v.dataUrl || v.url;
-              if (typeof img === "string" && img.length > 20) return img;
+              if (isPhotoSrc(img)) return img;
             }
           }
         }
@@ -2386,18 +2447,22 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
       });
     }
 
+    let lastScanSheetState = null;
+
     function openScanSheet(locIds, customTitle, customSub) {
       enforceCleanShelves();
       hideLegacyModals();
 
       const ids = (Array.isArray(locIds) ? locIds : [locIds]).filter(id => DATA[id]);
       if (!ids.length) return;
+      lastScanSheetState = { locIds: ids.slice(), customTitle, customSub };
 
       const sheetTitle = customTitle || (ids.length === 1 ? DATA[ids[0]].title : "Part Photo Catalog Sheet");
       const sheetSub = customSub || (ids.length === 1 ? DATA[ids[0]].sub : ("Locations: " + ids.join(", ")));
       const nowStr = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
       let totalParts = 0;
+      let totalUnits = 0;
       let sectionsHTML = "";
 
       ids.forEach(locId => {
@@ -2412,7 +2477,12 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
             const p = parsePartLine(line);
             const photo = resolvePartPhoto(p.partNo, p.matNo, p.id3500, p.raw);
             totalParts++;
-            const qtyBadge = p.qty ? ` &middot; Qty: ${esc(p.qty)}` : "";
+            const qtyKey = p.partNo || p.matNo || "";
+            const liveVal = (window.VICLiveQty && qtyKey) ? window.VICLiveQty.get(qtyKey, p.raw) : null;
+            if (typeof liveVal === "number") totalUnits += liveVal;
+            let liveBadge = (window.VICLiveQty && qtyKey) ? window.VICLiveQty.badgeHTML(qtyKey, p.raw, true) : "";
+            if (liveBadge && liveVal === 0) liveBadge = liveBadge.replace('class="vic-qty-ctrl"', 'class="vic-qty-ctrl vic-qty-zero"');
+            const cleanDesc = window.VICLiveQty ? window.VICLiveQty.stripHardcodedQty(p.desc) : p.desc;
 
             const codes = [];
             if (p.partNo) codes.push({ label: "PART # " + p.partNo, value: p.partNo, cls: "" });
@@ -2430,11 +2500,14 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
               <div class="scan-card">
                 <div class="scan-card-top">
                   <div class="scan-card-img-wrap">
-                    ${photo ? `<img src="${esc(photo)}" alt="${esc(p.partNo || p.desc)}">` : `<div class="scan-card-noimg">NO PHOTO<br>${esc(p.partNo || locId)}</div>`}
+                    ${photo ? `<img src="${esc(photo)}" alt="${esc(p.partNo || cleanDesc)}">` : `<div class="scan-card-noimg">NO PHOTO<br>${esc(p.partNo || locId)}</div>`}
                   </div>
                   <div class="scan-card-meta">
-                    <span class="scan-card-loc">${esc(locId)}${qtyBadge}</span>
-                    <div class="scan-card-title">${esc(p.desc)}</div>
+                    <div class="scan-card-loc-row">
+                      <span class="scan-card-loc">${esc(locId)}</span>
+                      ${liveBadge}
+                    </div>
+                    <div class="scan-card-title">${esc(cleanDesc)}</div>
                     ${idPills.length ? `<div class="scan-card-ids">${idPills.join("")}</div>` : ""}
                   </div>
                 </div>
@@ -2458,7 +2531,7 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
           </div>
           <div style="text-align:right;font-size:11px;color:#475569;">
             <div style="font-weight:800;color:#0f172a;">Isuzu NRR &middot; Ranger Design</div>
-            <div>${totalParts} item${totalParts === 1 ? "" : "s"} &middot; ${esc(nowStr)}</div>
+            <div>${totalParts} item${totalParts === 1 ? "" : "s"} &middot; ${totalUnits.toLocaleString()} units &middot; ${esc(nowStr)}</div>
           </div>
         </div>
         ${sectionsHTML || '<p style="color:#64748b;font-size:13px;">No parts assigned to this location yet.</p>'}
@@ -2513,8 +2586,15 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
     }
 
     window.openScanPrintSheet = openScanSheet;
+    window.__vicRefreshOpenScanSheet = function () {
+      if (!overlay.classList.contains("open") || !lastScanSheetState) return;
+      const scroller = overlay.querySelector(".scan-sheet-scroll");
+      const top = scroller ? scroller.scrollTop : 0;
+      openScanSheet(lastScanSheetState.locIds, lastScanSheetState.customTitle, lastScanSheetState.customSub);
+      if (scroller) scroller.scrollTop = top;
+    };
 
-    closeBtn.addEventListener("click", () => overlay.classList.remove("open"));
+    closeBtn.addEventListener("click", () => { overlay.classList.remove("open"); lastScanSheetState = null; });
     printBtn.addEventListener("click", () => window.print());
     largeBtn.addEventListener("click", () => {
       const on = overlay.classList.toggle("large-bc");
@@ -2535,17 +2615,29 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
 
+    function isVisibleInScene(obj) {
+      let cur = obj;
+      while (cur) {
+        if (cur.visible === false) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }
+
     function hitTargetAt(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
       pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNDC, camera);
       const list = typeof interactables !== "undefined" ? interactables : scene.children;
-      const hits = raycaster.intersectObjects(list, true);
+      const hits = raycaster.intersectObjects(list, false);
+      const behindLeftWall = (typeof halfW !== "undefined" && camera.position.x < -halfW + 0.15);
       for (const h of hits) {
+        if (!isVisibleInScene(h.object)) continue;
         let o = h.object;
         while (o) {
           if (o.userData && (o.userData.locId || o.userData.isClosetDoor || o.userData.cabinetId)) {
+            if (o.userData.isClosetDoor && behindLeftWall) break;
             return {
               locId: o.userData.locId || null,
               isClosetDoor: !!o.userData.isClosetDoor,
@@ -2558,9 +2650,15 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
       return null;
     }
 
+    window.__V10_HIT_TARGET = hitTargetAt;
+
     // Hooked directly by our <head> FIRST-PRIORITY capture shield
-    window.__V10_HANDLE_DBLCLICK = function (clientX, clientY) {
-      const target = hitTargetAt(clientX, clientY);
+    window.__V10_HANDLE_DBLCLICK = function (clientX, clientY, savedTarget) {
+      const liveTarget = hitTargetAt(clientX, clientY);
+      // Prefer the first-click drawer locId (captured before zoomToDrawer moves the camera!)
+      const target = (savedTarget && savedTarget.locId)
+        ? savedTarget
+        : (liveTarget || savedTarget);
       if (!target) return false;
       return openTargetSheet(target);
     };
@@ -3429,7 +3527,8 @@ function handleHover(clientX, clientY) {
   ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
 
   raycaster.setFromCamera(ndc, camera);
-  const hits = raycaster.intersectObjects(interactables, false);
+  const behindLeftWall = camera.position.x < -halfW + 0.15;
+  const hits = raycaster.intersectObjects(interactables, false).filter(h => !(behindLeftWall && h.object.userData.isClosetDoor));
 
   if (hits.length > 0) {
     const obj = hits[0].object;
@@ -3482,7 +3581,8 @@ function handleSelectTap(clientX, clientY) {
   ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
 
   raycaster.setFromCamera(ndc, camera);
-  const hits = raycaster.intersectObjects(interactables, false);
+  const behindLeftWall = camera.position.x < -halfW + 0.15;
+  const hits = raycaster.intersectObjects(interactables, false).filter(h => !(behindLeftWall && h.object.userData.isClosetDoor));
   if (hits.length > 0) {
     const obj = hits[0].object;
     if (obj.userData.isClosetDoor) {
@@ -3706,6 +3806,7 @@ window.__vicRefreshTruckQtyViews = function () {
   }
   if (!$("catalog").classList.contains("hidden")) renderCatalog();
   if (!$("book").classList.contains("hidden")) renderBook();
+  if (typeof window.__vicRefreshOpenScanSheet === "function") window.__vicRefreshOpenScanSheet();
 };
 function gotoLoc(id) { closeCatalog(); if (drawers[id]) { selectDrawerLoc(id); return; } openInspector(id); goToCameraPreset(id.startsWith("CL") ? "closet" : "bulkhead"); }
 
