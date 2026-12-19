@@ -6,152 +6,281 @@
   <meta name="theme-color" content="#090d14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="VIC" />
-  <title>VIC — Truck &amp; Shop 133</title>
+  <meta name="apple-mobile-web-app-title" content="VIC Pro" />
+  <title>VIC Pro — Vehicle Inventory Control &amp; Shop 133</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
+  <script src="./vendor/supabase.min.js"></script>
+  <script src="./vic-cloud.js"></script>
   <style>
     :root {
       --bg: #090d14;
-      --bar: #0f172a;
-      --border: rgba(56, 189, 248, 0.25);
-      --pill-bg: #1e293b;
-      --active: #0284c7;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --card: #131c2e;
+      --border: rgba(56, 189, 248, 0.22);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --pill: #1e293b;
+      --accent: #0284c7;
+      --accent-2: #38bdf8;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    body.outdoor {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --card: #ffffff;
+      --border: rgba(2, 132, 199, 0.55);
+      --border-subtle: rgba(15, 23, 42, 0.22);
+      --pill: #e2e8f0;
+      --accent: #0369a1;
+      --accent-2: #0284c7;
+      --text: #0f172a;
+      --muted: #334155;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100vh;
-    }
-    @supports (height: 100dvh) {
-      .app-shell { height: 100dvh; }
-    }
+    .app-shell { display: flex; flex-direction: column; width: 100%; height: 100vh; }
+    @supports (height: 100dvh) { .app-shell { height: 100dvh; } }
+
+    /* Top Bar */
     .top-bar {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px 10px;
-      background: var(--bar);
-      border-bottom: 1px solid var(--border);
-      z-index: 50;
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px 10px;
+      background: var(--surface); border-bottom: 1px solid var(--border); z-index: 50;
     }
     .switcher {
-      display: flex;
-      flex: 1 1 auto;
-      max-width: 360px;
-      background: var(--pill-bg);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 3px;
+      display: flex; flex: 0 1 250px; background: var(--pill);
+      border: 1px solid var(--border-subtle); border-radius: 999px; padding: 3px; gap: 3px;
     }
     .switch-btn {
-      flex: 1 1 50%;
-      border: none;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      background: transparent;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-      white-space: nowrap;
+      flex: 1 1 50%; border: none; border-radius: 999px; padding: 6px 10px;
+      font-size: 12.5px; font-weight: 700; color: var(--muted); background: transparent;
+      cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
     }
-    .switch-btn.active {
-      background: var(--active);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+    .switch-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,.4); }
+
+    .search-trigger {
+      flex: 1 1 180px; max-width: 340px; display: flex; align-items: center; gap: 8px;
+      background: var(--pill); border: 1px solid var(--border-subtle); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer;
+      min-width: 0; overflow: hidden;
     }
-    .reload-btn {
-      flex: 0 0 auto;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: var(--pill-bg);
-      color: var(--text);
-      border-radius: 999px;
-      height: 34px;
-      min-width: 38px;
-      padding: 0 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+    .search-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kbd {
+      margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 6px;
+      border-radius: 5px; background: rgba(148,163,184,.18); color: var(--muted);
     }
-    .reload-btn:active { opacity: 0.75; }
-    .stage {
-      position: relative;
-      flex: 1 1 auto;
-      width: 100%;
-      min-height: 0;
-      background: var(--bg);
+    @media (max-width: 720px) { .search-trigger { display: none; } }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+      border: 1px solid var(--border-subtle); background: var(--pill); color: var(--text);
+      padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    #space-frame {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: var(--bg);
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #64748b; }
+    .dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.blue { background: var(--accent-2); animation: pulse 1s infinite; }
+    .dot.amber { background: var(--amber); }
+    .dot.red { background: var(--red); }
+    @keyframes pulse { 50% { opacity: .4; } }
+
+    .icon-btn {
+      border: 1px solid var(--border-subtle); background: var(--pill); color: var(--text);
+      border-radius: 999px; height: 32px; min-width: 32px; padding: 0 9px;
+      font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
+    .icon-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Stage + Drawers */
+    .stage { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; background: var(--bg); }
+    #space-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
     #loader {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--bg);
-      color: #cbd5e1;
-      font-size: 14px;
-      font-weight: 600;
-      z-index: 20;
-      transition: opacity 0.2s ease;
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 600;
+      z-index: 20; transition: opacity .2s ease;
     }
-    #loader.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
     .spinner {
-      width: 28px;
-      height: 28px;
-      border: 3px solid rgba(56, 189, 248, 0.2);
-      border-top-color: #38bdf8;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+      width: 28px; height: 28px; border: 3px solid rgba(56,189,248,.2);
+      border-top-color: #38bdf8; border-radius: 50%; animation: spin .75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Full Overlay Panels (Search, Restock, Tools, Forms) */
+    .panel {
+      position: absolute; inset: 0; z-index: 35; background: var(--bg);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .panel.open { display: flex; }
+    .panel-head {
+      flex: 0 0 auto; padding: 12px 14px; background: var(--surface);
+      border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .panel-title { font-size: 16px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .panel-sub { font-size: 12px; color: var(--muted); }
+    .panel-body {
+      flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 24px 14px; display: flex; flex-direction: column; gap: 12px;
+      max-width: 1120px; width: 100%; margin: 0 auto;
+    }
+
+    /* Controls */
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border-subtle); background: var(--surface-2);
+      color: var(--text); font-size: 14px; outline: none; font-family: inherit;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent-2); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border-subtle); background: var(--pill); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn {
+      border: 1px solid var(--border-subtle); background: var(--pill); color: var(--text);
+      border-radius: 10px; padding: 8px 13px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 36px; white-space: nowrap;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.green { background: #059669; border-color: #059669; color: #fff; }
+    .btn.amber { background: #d97706; border-color: #d97706; color: #fff; }
+    .btn.danger { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.45); color: #fca5a5; }
+    .btn.sm { padding: 5px 10px; font-size: 11.5px; min-height: 30px; border-radius: 8px; }
+
+    /* Cards & Lists */
+    .card {
+      background: var(--card); border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .item-row {
+      background: var(--card); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 10px; display: flex; align-items: center; gap: 11px;
+    }
+    .thumb {
+      width: 54px; height: 54px; border-radius: 10px; object-fit: cover; flex: none;
+      background: var(--surface-2); border: 1px solid var(--border-subtle);
+    }
+    .thumb-empty {
+      width: 54px; height: 54px; border-radius: 10px; flex: none;
+      background: var(--surface-2); border: 1px dashed var(--border-subtle);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--muted);
+    }
+    .item-info { flex: 1 1 auto; min-width: 0; }
+    .item-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+    .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+    }
+    .badge.truck { background: rgba(2,132,199,.22); color: #38bdf8; }
+    .badge.shop { background: rgba(16,185,129,.2); color: #34d399; }
+    .badge.link { background: rgba(168,85,247,.22); color: #c084fc; }
+    .badge.urgent { background: rgba(239,68,68,.22); color: #f87171; }
+    .badge.warn { background: rgba(245,158,11,.22); color: #fbbf24; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; }
+    @media (max-width: 640px) {
+      .item-row { flex-wrap: wrap; }
+      .item-actions { width: 100%; justify-content: flex-end; }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; }
+    .stat-val { font-size: 20px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px) 8px;
+      background: var(--surface); border-top: 1px solid var(--border); z-index: 50;
+    }
+    .dock-btn {
+      position: relative; border: none; background: transparent; color: var(--muted);
+      border-radius: 10px; padding: 5px 4px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; transition: background .15s, color .15s;
+    }
+    .dock-btn .ico { font-size: 17px; line-height: 1.1; }
+    .dock-btn.active { background: rgba(2,132,199,.18); color: var(--accent-2); }
+    .dock-badge {
+      position: absolute; top: 2px; right: calc(50% - 22px);
+      background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
+      min-width: 17px; height: 17px; border-radius: 999px; padding: 0 5px;
+      display: none; align-items: center; justify-content: center;
+    }
+    .dock-badge.show { display: inline-flex; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .toast {
+      position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 68px); left: 50%;
+      transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+      background: #0f172a; color: #f8fafc; border: 1px solid var(--accent-2);
+      border-radius: 999px; padding: 8px 16px; font-size: 12.5px; font-weight: 700;
+      z-index: 95; transition: opacity .2s, transform .2s; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 13.5px; }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- TOP BAR -->
     <header class="top-bar">
       <div class="switcher" role="tablist" aria-label="Inventory Space">
         <button id="btn-truck" class="switch-btn" role="tab" type="button" onclick="switchSpace('truck')">Truck (VIC)</button>
         <button id="btn-shop133" class="switch-btn" role="tab" type="button" onclick="switchSpace('shop133')">Shop 133</button>
       </div>
-      <button class="reload-btn" type="button" title="Reload active space" aria-label="Reload active space" onclick="reloadSpace()">↻</button>
+
+      <button class="search-trigger" type="button" onclick="openTab('search')">
+        <span>🔍 Search all Truck &amp; Shop 133 parts…</span>
+        <span class="kbd">⌘K</span>
+      </button>
+
+      <div class="top-actions">
+        <button id="sync-pill" class="sync-pill" type="button" onclick="openSyncModal()">
+          <span id="sync-dot" class="dot"></span>
+          <span id="sync-label">Cloud Sync</span>
+        </button>
+        <button id="btn-outdoor" class="icon-btn" type="button" title="High-contrast outdoor sunlight mode" onclick="toggleOutdoor()">☀️</button>
+        <button class="icon-btn" type="button" title="Reload active 3D space" onclick="reloadSpace()">↻</button>
+      </div>
     </header>
+
+    <!-- MAIN STAGE -->
     <main class="stage">
       <div id="loader">
         <div class="spinner"></div>
         <div id="loader-text">Loading space…</div>
       </div>
+
       <iframe
         id="space-frame"
         src="about:blank"
@@ -159,11 +288,145 @@
         allow="camera *; microphone *; fullscreen *; clipboard-read; clipboard-write"
         allowfullscreen
       ></iframe>
+
+      <!-- PANEL 1: GLOBAL UNIFIED SEARCH -->
+      <section id="panel-search" class="panel" aria-label="Global Search">
+        <div class="panel-head">
+          <div style="flex:1 1 280px;display:flex;gap:8px;align-items:center;">
+            <input id="global-search-input" class="input" type="search" placeholder="Search part #, SAP #, old #, description, drawer, or shelf…" autocomplete="off" />
+          </div>
+          <div class="chip-row" id="search-filter-chips">
+            <button class="chip active" data-filter="all" onclick="setSearchFilter('all')">All</button>
+            <button class="chip" data-filter="truck" onclick="setSearchFilter('truck')">Truck</button>
+            <button class="chip" data-filter="shop133" onclick="setSearchFilter('shop133')">Shop 133</button>
+            <button class="chip" data-filter="linked" onclick="setSearchFilter('linked')">Cross-Linked</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="search-summary" class="panel-sub">Loading catalog…</div>
+          <div id="search-results" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: TRUCK <-> SHOP 133 RESTOCK & PULL LIST -->
+      <section id="panel-restock" class="panel" aria-label="Restock Queue">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🚚 Truck ↔ Shop 133 Restock Queue</h2>
+            <div class="panel-sub">Pull parts in Shop 133 3D and transfer straight to your Truck with a permanent audit log.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn sm" onclick="copyRestockList()">📋 Copy Pull List</button>
+            <button class="btn sm primary" onclick="openQuickRestockModal()">+ Add Part</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="chip-row" id="restock-filter-chips">
+            <button class="chip active" data-rf="open" onclick="setRestockFilter('open')">Open Pull List</button>
+            <button class="chip" data-rf="transferred" onclick="setRestockFilter('transferred')">Transferred</button>
+            <button class="chip" data-rf="archived" onclick="setRestockFilter('archived')">Archived</button>
+          </div>
+          <div id="restock-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: FIELD TOOLS (PHOTO SWEEPER + GUIDED CYCLE COUNT) -->
+      <section id="panel-tools" class="panel" aria-label="Field Tools">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🛠️ Pro Field Tools</h2>
+            <div class="panel-sub">Missing-Photo Sweeper, Guided Cycle Counts &amp; Barcode Scanner</div>
+          </div>
+          <div class="chip-row">
+            <button class="chip active" id="tool-tab-photos" onclick="setToolSub('photos')">📷 Photo Sweeper</button>
+            <button class="chip" id="tool-tab-cycle" onclick="setToolSub('cycle')">📋 Cycle Count</button>
+            <button class="btn sm primary" onclick="launchActiveScanner()">🔍 Barcode Scan</button>
+          </div>
+        </div>
+        <div class="panel-body" id="tools-body"></div>
+        <input id="sweeper-file" type="file" accept="image/*" capture="environment" style="display:none" />
+      </section>
+
+      <!-- PANEL 4: CHARTER FORMS & PERMANENT AUDIT LOG -->
+      <section id="panel-forms" class="panel" aria-label="Forms and Audit Log">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📄 Charter Forms &amp; Audit Log</h2>
+            <div class="panel-sub">Yellow Tag · Grok12 Removal · NAOU · Permanent History (Archive, Never Delete)</div>
+          </div>
+          <div class="chip-row">
+            <button class="chip active" id="forms-tab-new" onclick="setFormsSub('new')">Quick Forms</button>
+            <button class="chip" id="forms-tab-saved" onclick="setFormsSub('saved')">Saved Forms</button>
+            <button class="chip" id="forms-tab-log" onclick="setFormsSub('log')">Audit Log</button>
+            <button class="btn sm" onclick="exportAuditCSV()">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="panel-body" id="forms-body"></div>
+      </section>
     </main>
+
+    <!-- BOTTOM DOCK -->
+    <nav class="bottom-dock" aria-label="Primary Navigation">
+      <button id="dock-3d" class="dock-btn active" type="button" onclick="openTab('3d')">
+        <span class="ico">🧊</span><span>3D Space</span>
+      </button>
+      <button id="dock-search" class="dock-btn" type="button" onclick="openTab('search')">
+        <span class="ico">🔍</span><span>Search</span>
+      </button>
+      <button id="dock-restock" class="dock-btn" type="button" onclick="openTab('restock')">
+        <span class="ico">🚚</span><span>Restock</span>
+        <span id="restock-badge" class="dock-badge">0</span>
+      </button>
+      <button id="dock-tools" class="dock-btn" type="button" onclick="openTab('tools')">
+        <span class="ico">🛠️</span><span>Tools</span>
+      </button>
+      <button id="dock-forms" class="dock-btn" type="button" onclick="openTab('forms')">
+        <span class="ico">📄</span><span>Forms &amp; Log</span>
+      </button>
+    </nav>
   </div>
+
+  <!-- CLOUD SYNC & ACCOUNT MODAL -->
+  <div id="sync-modal" class="modal-backdrop" onclick="if(event.target===this)closeSyncModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:16px;">☁️ VIC Cloud Sync &amp; Backup</h3>
+        <button class="icon-btn" onclick="closeSyncModal()">✕</button>
+      </div>
+      <div id="sync-modal-content" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- QUICK ADD RESTOCK MODAL -->
+  <div id="restock-modal" class="modal-backdrop" onclick="if(event.target===this)closeQuickRestockModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:16px;">+ Add to Restock Queue</h3>
+        <button class="icon-btn" onclick="closeQuickRestockModal()">✕</button>
+      </div>
+      <input id="rm-part" class="input" placeholder="Part # (e.g. 11730 or 150033627)" />
+      <input id="rm-desc" class="input" placeholder="Description" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="rm-qty" class="input" type="number" min="1" value="1" placeholder="Qty needed" />
+        <select id="rm-priority" class="select">
+          <option value="normal">Normal Priority</option>
+          <option value="urgent">🔥 Urgent</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="rm-from" class="input" placeholder="Shop 133 bin (optional)" />
+        <input id="rm-to" class="input" placeholder="Truck drawer (e.g. B1)" />
+      </div>
+      <input id="rm-notes" class="input" placeholder="Notes / Job account (optional)" />
+      <button class="btn primary" onclick="submitQuickRestock()">Add to Pull List</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const STORAGE_KEY = 'vic_active_space';
+    const OUTDOOR_KEY = 'vic_outdoor_mode';
     const SPACES = {
       truck: { url: './truck.html', label: 'Truck (VIC)' },
       shop133: { url: './shop133.html', label: 'Shop 133' }
@@ -172,9 +435,22 @@
     const frame = document.getElementById('space-frame');
     const loader = document.getElementById('loader');
     const loaderText = document.getElementById('loader-text');
-    let activeKey = null;
-    let loadTimer = null;
 
+    let activeSpace = null;
+    let activeTab = '3d';
+    let loadTimer = null;
+    let pendingFocus = null;
+    let catalog = { truck: [], shop133: [], truckLocations: [] };
+    let searchFilter = 'all';
+    let restockFilter = 'open';
+    let toolSub = 'photos';
+    let formsSub = 'new';
+    let cycleScope = 'B1';
+    let cycleCounts = {};
+    let sweeperTarget = null;
+    let customPhotoPreview = {};
+
+    // Service Worker
     if ('serviceWorker' in navigator && (
       location.protocol === 'https:' ||
       location.hostname === 'localhost' ||
@@ -184,48 +460,820 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function postToSpace(type, payload) {
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ __vicPro: true, type, payload }, '*');
+        }
+      } catch (_) {}
+    }
+
+    // Load Unified Catalog Index
+    async function loadCatalog() {
+      try {
+        const res = await fetch('./assets/catalog-index.json');
+        catalog = await res.json();
+        renderSearch();
+        if (activeTab === 'tools') renderTools();
+      } catch (e) {
+        console.warn('Catalog load failed:', e);
+      }
+    }
+
+    // Space Switcher
     frame.addEventListener('load', () => {
       const currentSrc = frame.getAttribute('src');
       if (currentSrc && currentSrc !== 'about:blank') {
         loader.classList.add('hidden');
+        setTimeout(() => {
+          postToSpace('SET_OUTDOOR', document.body.classList.contains('outdoor'));
+          if (activeSpace === 'shop133') {
+            postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
+          }
+          if (pendingFocus) {
+            postToSpace('FOCUS_TARGET', pendingFocus);
+            pendingFocus = null;
+          }
+        }, 280);
       }
     });
 
-    function updateButtons(key) {
+    function updateSpaceButtons(key) {
       for (const k of Object.keys(SPACES)) {
         const btn = document.getElementById('btn-' + k);
-        const isActive = k === key;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-selected', String(isActive));
+        const on = k === key;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', String(on));
       }
     }
 
     function switchSpace(key, force = false) {
       if (!SPACES[key]) key = 'truck';
-      if (!force && activeKey === key) return;
-
-      activeKey = key;
+      openTab('3d');
+      if (!force && activeSpace === key) return;
+      activeSpace = key;
       try { localStorage.setItem(STORAGE_KEY, key); } catch (_) {}
-      updateButtons(key);
-
+      updateSpaceButtons(key);
       loaderText.textContent = 'Loading ' + SPACES[key].label + '…';
       loader.classList.remove('hidden');
-
       if (loadTimer) clearTimeout(loadTimer);
-      // Clear inactive iframe first so iOS/iPadOS Safari frees WebGL memory
       frame.setAttribute('src', 'about:blank');
-      loadTimer = setTimeout(() => {
-        frame.setAttribute('src', SPACES[key].url);
-      }, 90);
+      loadTimer = setTimeout(() => { frame.setAttribute('src', SPACES[key].url); }, 70);
     }
 
-    function reloadSpace() {
-      switchSpace(activeKey || 'truck', true);
+    function reloadSpace() { switchSpace(activeSpace || 'truck', true); }
+
+    function locateIn3D(space, payload) {
+      openTab('3d');
+      if (activeSpace === space) {
+        postToSpace('FOCUS_TARGET', payload);
+      } else {
+        pendingFocus = payload;
+        switchSpace(space);
+      }
     }
 
-    const saved = (() => {
-      try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; }
-    })();
+    // Tab Navigation
+    function openTab(tab) {
+      activeTab = tab;
+      ['search', 'restock', 'tools', 'forms'].forEach((p) => {
+        document.getElementById('panel-' + p).classList.toggle('open', p === tab);
+      });
+      ['3d', 'search', 'restock', 'tools', 'forms'].forEach((d) => {
+        document.getElementById('dock-' + d).classList.toggle('active', d === tab);
+      });
+      if (tab === 'search') {
+        renderSearch();
+        setTimeout(() => document.getElementById('global-search-input').focus(), 60);
+      } else if (tab === 'restock') {
+        renderRestock();
+      } else if (tab === 'tools') {
+        renderTools();
+      } else if (tab === 'forms') {
+        renderForms();
+      }
+    }
+
+    // Outdoor Sunlight High-Contrast Mode
+    function toggleOutdoor(forceVal) {
+      const next = typeof forceVal === 'boolean' ? forceVal : !document.body.classList.contains('outdoor');
+      document.body.classList.toggle('outdoor', next);
+      document.getElementById('btn-outdoor').classList.toggle('active', next);
+      try { localStorage.setItem(OUTDOOR_KEY, next ? '1' : '0'); } catch (_) {}
+      postToSpace('SET_OUTDOOR', next);
+    }
+
+    // Keyboard shortcut Cmd/Ctrl+K for global search
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openTab(activeTab === 'search' ? '3d' : 'search');
+      } else if (e.key === 'Escape' && activeTab !== '3d') {
+        openTab('3d');
+      }
+    });
+
+    // ---------------- GLOBAL UNIFIED SEARCH ----------------
+    document.getElementById('global-search-input').addEventListener('input', renderSearch);
+    function setSearchFilter(f) {
+      searchFilter = f;
+      document.querySelectorAll('#search-filter-chips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === f));
+      renderSearch();
+    }
+
+    function effectiveShopQty(item) {
+      const ov = window.VICCloud.getState().shopQtyOverrides || {};
+      const delta = Number(ov[item.no] || 0);
+      return Math.max(0, (Number(item.qty) || 0) + delta);
+    }
+
+    function renderSearch() {
+      const q = (document.getElementById('global-search-input').value || '').trim().toLowerCase();
+      let pool = [];
+      if (searchFilter === 'all' || searchFilter === 'truck' || searchFilter === 'linked') {
+        pool = pool.concat(catalog.truck || []);
+      }
+      if (searchFilter === 'all' || searchFilter === 'shop133') {
+        pool = pool.concat(catalog.shop133 || []);
+      }
+      if (searchFilter === 'linked') {
+        pool = pool.filter((x) => x.shop133No);
+      }
+      if (q) {
+        const terms = q.split(/\s+/);
+        pool = pool.filter((it) => {
+          const hay = `${it.no} ${it.sap || ''} ${it.old || ''} ${it.ccp || ''} ${it.desc} ${it.cat} ${it.location} ${it.locationTitle || ''}`.toLowerCase();
+          return terms.every((t) => hay.includes(t));
+        });
+      }
+      const total = pool.length;
+      const shown = pool.slice(0, 80);
+      document.getElementById('search-summary').textContent =
+        `Showing ${shown.length} of ${total} parts (${(catalog.truck || []).length} Truck · ${(catalog.shop133 || []).length} Shop 133)`;
+
+      const wrap = document.getElementById('search-results');
+      if (!shown.length) {
+        wrap.innerHTML = '<div class="empty">No matching parts across Truck or Shop 133.</div>';
+        return;
+      }
+      wrap.innerHTML = shown.map((it) => {
+        const photoSrc = customPhotoPreview[`${it.space}:${it.no}`] || it.photo;
+        const thumb = photoSrc
+          ? `<img class="thumb" src="${esc(photoSrc)}" loading="lazy" alt="" />`
+          : `<div class="thumb-empty">📷</div>`;
+        const spaceBadge = it.space === 'truck'
+          ? `<span class="badge truck">Truck · ${esc(it.location)}</span>`
+          : `<span class="badge shop">Shop 133 · ${esc(it.location)}</span>`;
+        const extra = it.space === 'shop133'
+          ? `<span>Qty: <b>${effectiveShopQty(it)}</b></span>`
+          : (it.shop133No ? `<span class="badge link">In Shop 133: ${esc(it.shop133Loc)} (Qty ${it.shop133Qty})</span>` : '');
+        const safePayload = esc(JSON.stringify({
+          part_number: it.shop133No || it.no,
+          description: it.desc,
+          from_space: 'shop133',
+          from_location: it.shop133Loc || (it.space === 'shop133' ? it.location : ''),
+          to_space: 'truck',
+          to_location: it.space === 'truck' ? it.location : ''
+        }));
+        const locPayload = esc(JSON.stringify({ location: it.location, partNo: it.no }));
+        return `
+          <div class="item-row">
+            ${thumb}
+            <div class="item-info">
+              <div class="item-title">${esc(it.desc)}</div>
+              <div class="item-meta">
+                ${spaceBadge}
+                <span>#${esc(it.no)}</span>
+                ${it.sap ? `<span>SAP ${esc(it.sap)}</span>` : ''}
+                ${extra}
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn sm" onclick='locateIn3D("${it.space}", ${locPayload})'>🎯 Locate 3D</button>
+              <button class="btn sm primary" onclick='quickQueueRestock(${safePayload})'>+ Restock</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickQueueRestock(item) {
+      window.VICCloud.addRestockItem({ ...item, qty_needed: 1 });
+      toast(`Added #${item.part_number} to Restock Pull List`);
+      updateBadges();
+    }
+
+    // ---------------- RESTOCK QUEUE ----------------
+    function setRestockFilter(f) {
+      restockFilter = f;
+      document.querySelectorAll('#restock-filter-chips .chip').forEach((c) => c.classList.toggle('active', c.dataset.rf === f));
+      renderRestock();
+    }
+
+    function renderRestock() {
+      const list = window.VICCloud.getState().restock || [];
+      const filtered = list.filter((r) => {
+        if (restockFilter === 'open') return r.status === 'needed' || r.status === 'picked';
+        return r.status === restockFilter;
+      });
+      const el = document.getElementById('restock-list');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty">${restockFilter === 'open' ? 'Your Truck restock queue is clear! Tap <b>+ Add Part</b> or add parts from Search.' : 'No items in this view.'}</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map((r) => {
+        const isOpen = r.status === 'needed' || r.status === 'picked';
+        const shopMatch = (catalog.shop133 || []).find((s) => s.no === r.part_number || s.old === r.part_number);
+        const shopLoc = r.from_location || (shopMatch ? shopMatch.location : '');
+        const shopQty = shopMatch ? effectiveShopQty(shopMatch) : null;
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-title">
+                ${r.priority === 'urgent' ? '<span class="badge urgent">URGENT</span> ' : ''}
+                ${esc(r.description || 'Part #' + r.part_number)}
+              </div>
+              <div class="item-meta">
+                <span>Part #<b>${esc(r.part_number)}</b></span>
+                <span class="badge warn">Need ×${r.qty_needed}</span>
+                ${r.to_location ? `<span class="badge truck">→ Truck ${esc(r.to_location)}</span>` : ''}
+                ${shopLoc ? `<span class="badge shop">Shop 133: ${esc(shopLoc)}${shopQty !== null ? ` (${shopQty} avail)` : ''}</span>` : ''}
+                ${r.notes ? `<span>📝 ${esc(r.notes)}</span>` : ''}
+              </div>
+            </div>
+            <div class="item-actions">
+              ${isOpen && (shopMatch || shopLoc) ? `<button class="btn sm" onclick='locateIn3D("shop133", ${esc(JSON.stringify({ partNo: shopMatch ? shopMatch.no : r.part_number }))})'>🎯 Locate Bin</button>` : ''}
+              ${isOpen ? `<button class="btn sm green" onclick="doTransfer('${esc(r.id)}')">✓ Transfer to Truck</button>` : ''}
+              ${isOpen ? `<button class="btn sm" onclick="bumpRestockQty('${esc(r.id)}', 1)">+1</button>` : ''}
+              ${r.status !== 'archived' ? `<button class="btn sm" onclick="archiveRestock('${esc(r.id)}')">Archive</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function doTransfer(id) {
+      const row = window.VICCloud.completeTransfer(id);
+      if (row) {
+        toast(`Transferred ×${row.qty_needed} #${row.part_number} → Truck`);
+        postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
+        renderRestock();
+        updateBadges();
+      }
+    }
+
+    function bumpRestockQty(id, delta) {
+      const r = (window.VICCloud.getState().restock || []).find((x) => x.id === id);
+      if (!r) return;
+      window.VICCloud.updateRestockItem(id, { qty_needed: Math.max(1, (Number(r.qty_needed) || 1) + delta) });
+      renderRestock();
+    }
+
+    function archiveRestock(id) {
+      window.VICCloud.updateRestockItem(id, { status: 'archived' });
+      toast('Archived restock item');
+      renderRestock();
+      updateBadges();
+    }
+
+    function copyRestockList() {
+      const open = (window.VICCloud.getState().restock || []).filter((r) => r.status === 'needed' || r.status === 'picked');
+      if (!open.length) return toast('Restock list is empty');
+      const lines = ['VIC Truck Restock Pull List — ' + new Date().toLocaleDateString()];
+      open.forEach((r, i) => {
+        lines.push(`${i + 1}. [${r.priority === 'urgent' ? 'URGENT' : 'STD'}] ×${r.qty_needed} | #${r.part_number} — ${r.description}${r.from_location ? ` (Shop 133: ${r.from_location})` : ''}${r.to_location ? ` → Truck ${r.to_location}` : ''}`);
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Pull list copied to clipboard')).catch(() => alert(lines.join('\n')));
+    }
+
+    function openQuickRestockModal() { document.getElementById('restock-modal').classList.add('open'); }
+    function closeQuickRestockModal() { document.getElementById('restock-modal').classList.remove('open'); }
+    function submitQuickRestock() {
+      const part = document.getElementById('rm-part').value.trim();
+      const desc = document.getElementById('rm-desc').value.trim();
+      if (!part && !desc) return toast('Enter a part number or description');
+      window.VICCloud.addRestockItem({
+        part_number: part || 'MANUAL',
+        description: desc || 'Part #' + part,
+        qty_needed: Number(document.getElementById('rm-qty').value) || 1,
+        priority: document.getElementById('rm-priority').value,
+        from_location: document.getElementById('rm-from').value.trim(),
+        to_location: document.getElementById('rm-to').value.trim(),
+        notes: document.getElementById('rm-notes').value.trim()
+      });
+      ['rm-part', 'rm-desc', 'rm-from', 'rm-to', 'rm-notes'].forEach((id) => (document.getElementById(id).value = ''));
+      document.getElementById('rm-qty').value = '1';
+      closeQuickRestockModal();
+      renderRestock();
+      updateBadges();
+      toast('Added to Restock Pull List');
+    }
+
+    // ---------------- FIELD TOOLS (PHOTO SWEEPER + CYCLE COUNT) ----------------
+    function setToolSub(sub) {
+      toolSub = sub;
+      document.getElementById('tool-tab-photos').classList.toggle('active', sub === 'photos');
+      document.getElementById('tool-tab-cycle').classList.toggle('active', sub === 'cycle');
+      renderTools();
+    }
+
+    function launchActiveScanner() {
+      openTab('3d');
+      postToSpace('OPEN_SCANNER', {});
+    }
+
+    function renderTools() {
+      const body = document.getElementById('tools-body');
+      if (toolSub === 'photos') {
+        const allItems = [...(catalog.truck || []), ...(catalog.shop133 || [])];
+        const missing = allItems.filter((it) => !it.photo && !customPhotoPreview[`${it.space}:${it.no}`]);
+        const covered = allItems.length - missing.length;
+        const pct = allItems.length ? Math.round((covered / allItems.length) * 100) : 100;
+        body.innerHTML = `
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">Photo Coverage</div></div>
+            <div class="stat-box"><div class="stat-val">${covered}</div><div class="stat-lbl">Parts With Photos</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--amber)">${missing.length}</div><div class="stat-lbl">Missing Photos</div></div>
+          </div>
+          <div class="card">
+            <div style="font-weight:700;font-size:14px;">Missing-Photo Sweeper</div>
+            <div class="panel-sub">Tap <b>📷 Snap Photo</b> on any missing part to shoot with your iPhone camera, compress automatically, and sync to your iMac via Supabase Storage.</div>
+            ${!missing.length ? '<div class="empty">🎉 100% of catalog parts have photos! You can still replace any part photo from Search or 3D view.</div>' : missing.map((it) => `
+              <div class="item-row">
+                <div class="thumb-empty">📷</div>
+                <div class="item-info">
+                  <div class="item-title">${esc(it.desc)}</div>
+                  <div class="item-meta">
+                    <span class="badge ${it.space === 'truck' ? 'truck' : 'shop'}">${it.space === 'truck' ? 'Truck · ' + esc(it.location) : 'Shop 133 · ' + esc(it.location)}</span>
+                    <span>#${esc(it.no)}</span>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button class="btn sm primary" onclick='triggerSweeperPhoto("${it.space}", "${esc(it.no)}")'>📷 Snap Photo</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const locs = (catalog.truckLocations || []).map((l) => ({ value: 'truck:' + l.id, label: 'Truck · ' + l.id + ' — ' + l.title }));
+        const cats = [...new Set((catalog.shop133 || []).map((x) => x.cat))].sort().map((c) => ({ value: 'shop133:' + c, label: 'Shop 133 · ' + c }));
+        const opts = [...locs, ...cats];
+        if (!cycleScope || !opts.some((o) => o.value === cycleScope)) cycleScope = opts[0] ? opts[0].value : '';
+        const [sp, key] = cycleScope.split(':');
+        const items = sp === 'truck'
+          ? (catalog.truck || []).filter((x) => x.location === key)
+          : (catalog.shop133 || []).filter((x) => x.cat === key);
+
+        body.innerHTML = `
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+              <select class="select" style="max-width:420px;" onchange="cycleScope=this.value;renderTools()">
+                ${opts.map((o) => `<option value="${esc(o.value)}" ${o.value === cycleScope ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+              </select>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm primary" onclick="saveCycleCount()">💾 Save Count</button>
+                <button class="btn sm" onclick="exportCycleCountCSV()">⬇ Export CSV</button>
+              </div>
+            </div>
+            <div class="panel-sub">${items.length} items in scope — enter counted qty below; variances are logged automatically.</div>
+          </div>
+          ${items.map((it) => {
+            const k = `${it.space}:${it.no}:${it.location}`;
+            const exp = it.space === 'shop133' ? effectiveShopQty(it) : '';
+            const val = cycleCounts[k] !== undefined ? cycleCounts[k] : '';
+            const variance = (exp !== '' && val !== '') ? (Number(val) - Number(exp)) : null;
+            return `
+              <div class="item-row">
+                <div class="item-info">
+                  <div class="item-title">${esc(it.desc)}</div>
+                  <div class="item-meta">
+                    <span>#${esc(it.no)}</span>
+                    <span>${esc(it.location)}</span>
+                    ${exp !== '' ? `<span>Expected: <b>${exp}</b></span>` : ''}
+                    ${variance !== null ? `<span class="badge ${variance === 0 ? 'shop' : 'urgent'}">${variance === 0 ? 'Match' : (variance > 0 ? '+' + variance : variance)}</span>` : ''}
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input class="input" style="width:84px;text-align:center;padding:6px;" type="number" min="0" placeholder="Qty" value="${esc(val)}" onchange="cycleCounts['${esc(k)}']=this.value;renderTools()" />
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+      }
+    }
+
+    function triggerSweeperPhoto(space, partNo) {
+      sweeperTarget = { space, partNo };
+      const inp = document.getElementById('sweeper-file');
+      inp.value = '';
+      inp.click();
+    }
+
+    document.getElementById('sweeper-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !sweeperTarget) return;
+      try {
+        const dataUrl = await compressImage(file, 900, 0.84);
+        const { space, partNo } = sweeperTarget;
+        customPhotoPreview[`${space}:${partNo}`] = dataUrl;
+        window.VICCloud.uploadCustomPhoto(space, partNo, dataUrl);
+        if (activeSpace === space) {
+          postToSpace('APPLY_REMOTE_PHOTO', { photoKey: partNo, dataUrl });
+        }
+        toast(`Saved & queued cloud upload for #${partNo}`);
+        renderTools();
+      } catch (_) {
+        toast('Could not process photo');
+      }
+    });
+
+    function compressImage(file, maxDim, quality) {
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onerror = rej;
+        fr.onload = () => {
+          const im = new Image();
+          im.onerror = rej;
+          im.onload = () => {
+            const k = Math.min(1, maxDim / Math.max(im.width, im.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(im.width * k);
+            c.height = Math.round(im.height * k);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            res(c.toDataURL('image/jpeg', quality));
+          };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function saveCycleCount() {
+      const entries = Object.entries(cycleCounts).filter(([, v]) => v !== '');
+      if (!entries.length) return toast('Enter at least one counted quantity first');
+      window.VICCloud.saveFormRecord({
+        form_type: 'cycle_count',
+        account_name: cycleScope,
+        equipment_work: `${entries.length} items counted`,
+        status: 'completed',
+        payload: { scope: cycleScope, counts: Object.fromEntries(entries) }
+      });
+      toast(`Saved cycle count (${entries.length} items) to Cloud & Audit Log`);
+    }
+
+    function exportCycleCountCSV() {
+      const rows = [['Space', 'PartNumber', 'Location', 'CountedQty', 'Date']];
+      const today = new Date().toISOString().slice(0, 10);
+      Object.entries(cycleCounts).forEach(([k, v]) => {
+        if (v === '') return;
+        const [sp, no, loc] = k.split(':');
+        rows.push([sp, no, loc, v, today]);
+      });
+      downloadCSV(`VIC_Cycle_Count_${today}.csv`, rows);
+    }
+
+    // ---------------- CHARTER FORMS & AUDIT LOG ----------------
+    function setFormsSub(sub) {
+      formsSub = sub;
+      ['new', 'saved', 'log'].forEach((s) => document.getElementById('forms-tab-' + s).classList.toggle('active', s === sub));
+      renderForms();
+    }
+
+    function renderForms() {
+      const body = document.getElementById('forms-body');
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (formsSub === 'new') {
+        body.innerHTML = `
+          <div class="grid-2">
+            <!-- Yellow Tag Form (Charter Standard: Account Name, Date, Equipment / Work Required) -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#fbbf24;">🏷️ Yellow Tag Form</strong>
+                <button class="btn sm" onclick="openBulkheadPDF('BULK_YELLOW_TAG')">PDF Template</button>
+              </div>
+              <input id="yt-acct" class="input" placeholder="Account Name" />
+              <input id="yt-date" class="input" type="date" value="${today}" />
+              <textarea id="yt-work" class="textarea" rows="3" placeholder="Equipment / Work Required"></textarea>
+              <button class="btn amber" onclick="submitYellowTag()">Save Yellow Tag</button>
+            </div>
+
+            <!-- Grok12 Official Removal Form -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#38bdf8;">📤 Grok12 Removal Form</strong>
+                <button class="btn sm" onclick="openBulkheadPDF('BULK_GROK_REMOVAL')">PDF Template</button>
+              </div>
+              <input id="g12-acct" class="input" placeholder="Account Name / Job" />
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                <input id="g12-part" class="input" placeholder="Part # or Equipment" />
+                <input id="g12-qty" class="input" type="number" min="1" value="1" placeholder="Qty" />
+              </div>
+              <input id="g12-loc" class="input" placeholder="Truck Drawer (e.g. B1)" />
+              <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);">
+                <input id="g12-restock" type="checkbox" checked /> Automatically add to Truck Restock Pull List
+              </label>
+              <button class="btn primary" onclick="submitGrok12()">Submit Grok12 Removal</button>
+            </div>
+
+            <!-- NAOU Form -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#34d399;">📑 NAOU Form</strong>
+                <button class="btn sm" onclick="openBulkheadPDF('BULK_NAOU_FORM')">PDF Template</button>
+              </div>
+              <input id="naou-acct" class="input" placeholder="Account Name" />
+              <input id="naou-date" class="input" type="date" value="${today}" />
+              <textarea id="naou-notes" class="textarea" rows="2" placeholder="NAOU details / notes"></textarea>
+              <button class="btn green" onclick="submitNAOU()">Save NAOU Record</button>
+            </div>
+          </div>
+        `;
+      } else if (formsSub === 'saved') {
+        const forms = window.VICCloud.getState().forms || [];
+        body.innerHTML = !forms.length
+          ? '<div class="empty">No saved form submissions yet.</div>'
+          : forms.map((f) => `
+              <div class="item-row">
+                <div class="item-info">
+                  <div class="item-title">${esc(f.form_type.replace('_', ' ').toUpperCase())} · ${esc(f.account_name || '—')}</div>
+                  <div class="item-meta">
+                    <span>${esc(f.form_date || '')}</span>
+                    <span>${esc(f.equipment_work || '')}</span>
+                    <span class="badge ${f.status === 'archived' ? 'warn' : 'shop'}">${esc(f.status)}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+      } else {
+        const logs = window.VICCloud.getState().activity || [];
+        body.innerHTML = !logs.length
+          ? '<div class="empty">No activity logged yet. Restocks, transfers, counts, photos, and forms appear here automatically.</div>'
+          : logs.map((a) => `
+              <div class="item-row">
+                <div class="item-info">
+                  <div class="item-title">${esc(a.description || a.action)}</div>
+                  <div class="item-meta">
+                    <span class="badge ${a.space === 'shop133' ? 'shop' : 'truck'}">${esc(a.action.toUpperCase())}</span>
+                    ${a.part_number ? `<span>#${esc(a.part_number)}</span>` : ''}
+                    <span>${new Date(a.created_at).toLocaleString()}</span>
+                    <span>${esc(a.device_label || '')}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+      }
+    }
+
+    function openBulkheadPDF(formId) {
+      openTab('3d');
+      if (activeSpace === 'truck') {
+        postToSpace('OPEN_FORM', formId);
+      } else {
+        switchSpace('truck');
+        setTimeout(() => postToSpace('OPEN_FORM', formId), 700);
+      }
+    }
+
+    function submitYellowTag() {
+      const acct = document.getElementById('yt-acct').value.trim();
+      const date = document.getElementById('yt-date').value;
+      const work = document.getElementById('yt-work').value.trim();
+      if (!acct && !work) return toast('Enter Account Name or Work Required');
+      window.VICCloud.saveFormRecord({ form_type: 'yellow_tag', account_name: acct, form_date: date, equipment_work: work });
+      document.getElementById('yt-acct').value = '';
+      document.getElementById('yt-work').value = '';
+      toast('Yellow Tag saved & synced');
+    }
+
+    function submitGrok12() {
+      const acct = document.getElementById('g12-acct').value.trim();
+      const part = document.getElementById('g12-part').value.trim();
+      const qty = Math.max(1, Number(document.getElementById('g12-qty').value) || 1);
+      const loc = document.getElementById('g12-loc').value.trim();
+      if (!part) return toast('Enter a part # or equipment item');
+      window.VICCloud.saveFormRecord({
+        form_type: 'grok12',
+        account_name: acct,
+        equipment_work: `Removed ×${qty} ${part}${loc ? ' from ' + loc : ''}`,
+        payload: { part_number: part, qty, location: loc }
+      });
+      if (document.getElementById('g12-restock').checked) {
+        const hit = (catalog.shop133 || []).find((s) => s.no === part || s.old === part);
+        window.VICCloud.addRestockItem({
+          part_number: hit ? hit.no : part,
+          description: hit ? hit.desc : `Removed for ${acct || 'Job'} (${part})`,
+          from_location: hit ? hit.location : '',
+          to_location: loc,
+          qty_needed: qty,
+          notes: acct ? `Grok12 · ${acct}` : 'Grok12 Removal'
+        });
+        updateBadges();
+      }
+      ['g12-acct', 'g12-part', 'g12-loc'].forEach((id) => (document.getElementById(id).value = ''));
+      document.getElementById('g12-qty').value = '1';
+      toast('Grok12 Removal logged' + (document.getElementById('g12-restock').checked ? ' + added to Restock!' : ''));
+    }
+
+    function submitNAOU() {
+      const acct = document.getElementById('naou-acct').value.trim();
+      const date = document.getElementById('naou-date').value;
+      const notes = document.getElementById('naou-notes').value.trim();
+      if (!acct && !notes) return toast('Enter Account Name or NAOU notes');
+      window.VICCloud.saveFormRecord({ form_type: 'naou', account_name: acct, form_date: date, equipment_work: notes });
+      document.getElementById('naou-acct').value = '';
+      document.getElementById('naou-notes').value = '';
+      toast('NAOU record saved & synced');
+    }
+
+    function exportAuditCSV() {
+      const logs = window.VICCloud.getState().activity || [];
+      const rows = [['Timestamp', 'Action', 'Space', 'PartNumber', 'Description', 'QtyDelta', 'From', 'To', 'Account', 'Device']];
+      logs.forEach((a) => rows.push([a.created_at, a.action, a.space, a.part_number, a.description, a.qty_delta, a.from_location, a.to_location, a.account_name, a.device_label]));
+      downloadCSV(`VIC_Audit_Log_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map((r) => r.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = filename;
+      a.click();
+    }
+
+    // ---------------- CLOUD SYNC & PRIVATE AUTH MODAL ----------------
+    function openSyncModal() {
+      renderSyncModal();
+      document.getElementById('sync-modal').classList.add('open');
+    }
+    function closeSyncModal() { document.getElementById('sync-modal').classList.remove('open'); }
+
+    function renderSyncModal() {
+      const st = window.VICCloud.getState();
+      const box = document.getElementById('sync-modal-content');
+      if (st.user) {
+        box.innerHTML = `
+          <div class="card" style="background:var(--surface-2);">
+            <div style="font-weight:700;font-size:13.5px;">Signed in as ${esc(st.user.email)}</div>
+            <div class="panel-sub">Device: ${esc(window.VICCloud.getDeviceLabel())} · Pending offline queue: ${st.queue.length}</div>
+            <div class="panel-sub">Last synced: ${st.lastSync ? new Date(st.lastSync).toLocaleString() : 'Just now'}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn primary" onclick="manualSyncNow()">🔄 Sync Now</button>
+            <button class="btn" onclick="pushTruckSnapshot()">☁️ Push Truck DB</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);width:100%;" />
+          <div class="panel-sub">Local JSON Backup (works completely offline):</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn sm" onclick="closeSyncModal();postToSpace('TRIGGER_LEGACY_EXPORT',{})">⬇ Export JSON</button>
+            <button class="btn sm" onclick="closeSyncModal();postToSpace('TRIGGER_LEGACY_IMPORT',{})">⬆ Import JSON</button>
+          </div>
+          <button class="btn danger" onclick="doSignOut()">Sign Out</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="panel-sub">Sign in with your private VIC account to automatically sync inventory, restock lists, forms, and camera photos between your iMac and iPhone in real time.</div>
+          <input id="auth-email" class="input" type="email" placeholder="Email address" autocomplete="email" />
+          <input id="auth-pass" class="input" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" />
+          <div id="auth-msg" class="panel-sub" style="color:var(--amber);"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn primary" onclick="doAuth('signin')">Sign In</button>
+            <button class="btn" onclick="doAuth('signup')">Create Account</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);width:100%;" />
+          <div class="panel-sub">Offline Local JSON Backup:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn sm" onclick="closeSyncModal();postToSpace('TRIGGER_LEGACY_EXPORT',{})">⬇ Export JSON</button>
+            <button class="btn sm" onclick="closeSyncModal();postToSpace('TRIGGER_LEGACY_IMPORT',{})">⬆ Import JSON</button>
+          </div>
+        `;
+      }
+    }
+
+    async function doAuth(mode) {
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      const msg = document.getElementById('auth-msg');
+      if (!email || pass.length < 6) {
+        msg.textContent = 'Enter a valid email and password (at least 6 characters).';
+        return;
+      }
+      msg.textContent = mode === 'signin' ? 'Signing in…' : 'Creating private VIC account…';
+      try {
+        if (mode === 'signin') {
+          await window.VICCloud.signIn(email, pass);
+          toast('Signed in · Syncing your inventory…');
+          renderSyncModal();
+        } else {
+          const data = await window.VICCloud.signUp(email, pass);
+          if (data && data.session) {
+            toast('Account created & signed in!');
+            renderSyncModal();
+          } else {
+            msg.style.color = '#34d399';
+            msg.textContent = 'Check your email to confirm your account, then click Sign In.';
+          }
+        }
+      } catch (err) {
+        msg.style.color = '#f87171';
+        msg.textContent = err.message || 'Authentication failed.';
+      }
+    }
+
+    async function doSignOut() {
+      await window.VICCloud.signOut();
+      toast('Signed out (local data kept)');
+      renderSyncModal();
+    }
+
+    async function manualSyncNow() {
+      await window.VICCloud.syncAll();
+      renderSyncModal();
+      toast('Cloud sync complete');
+    }
+
+    function pushTruckSnapshot() {
+      if (activeSpace !== 'truck') {
+        toast('Switch to Truck (VIC) to push Truck DB snapshot');
+        return;
+      }
+      postToSpace('CAPTURE_TRUCK_DB', {});
+      toast('Capturing & pushing Truck DB to cloud…');
+    }
+
+    // ---------------- BRIDGE MESSAGES FROM IFRAME SPACES ----------------
+    window.addEventListener('message', (ev) => {
+      const msg = ev.data;
+      if (!msg || !msg.__vicPro) return;
+      if (msg.type === 'PHOTO_SAVED' && msg.payload) {
+        customPhotoPreview[`${msg.payload.space}:${msg.payload.photoKey}`] = msg.payload.dataUrl;
+        window.VICCloud.uploadCustomPhoto(msg.payload.space, msg.payload.photoKey, msg.payload.dataUrl);
+        toast(`Photo for #${msg.payload.photoKey} synced to cloud`);
+      } else if (msg.type === 'TRUCK_DB_CAPTURED' && msg.payload) {
+        window.VICCloud.pushSpaceSnapshot('truck', msg.payload);
+        toast('Truck database snapshot pushed to Supabase!');
+      } else if (msg.type === 'SPACE_READY') {
+        postToSpace('SET_OUTDOOR', document.body.classList.contains('outdoor'));
+        if (msg.payload && msg.payload.space === 'shop133') {
+          postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
+        }
+      }
+    });
+
+    function updateBadges() {
+      const openCount = (window.VICCloud.getState().restock || []).filter((r) => r.status === 'needed' || r.status === 'picked').length;
+      const b = document.getElementById('restock-badge');
+      b.textContent = openCount;
+      b.classList.toggle('show', openCount > 0);
+    }
+
+    // Subscribe to VICCloud events
+    window.VICCloud.on((evt, detail) => {
+      if (evt === 'status') {
+        document.getElementById('sync-label').textContent = detail.text;
+        const dot = document.getElementById('sync-dot');
+        dot.className = 'dot ' + (detail.tone || '');
+      } else if (evt === 'restock') {
+        updateBadges();
+        if (activeTab === 'restock') renderRestock();
+      } else if (evt === 'activity' || evt === 'forms') {
+        if (activeTab === 'forms') renderForms();
+      } else if (evt === 'shopQty') {
+        postToSpace('APPLY_SHOP_QTY', detail);
+        if (activeTab === 'search') renderSearch();
+      } else if (evt === 'remotePhoto' && detail) {
+        customPhotoPreview[`${detail.space}:${detail.photoKey}`] = detail.dataUrl;
+        if (activeSpace === detail.space) {
+          postToSpace('APPLY_REMOTE_PHOTO', detail);
+        }
+      } else if (evt === 'remoteSnapshot' && detail && detail.space === 'truck') {
+        if (activeSpace === 'truck') {
+          postToSpace('APPLY_TRUCK_DB', detail.payload);
+        }
+      }
+    });
+
+    // Boot
+    if (localStorage.getItem(OUTDOOR_KEY) === '1') toggleOutdoor(true);
+    window.VICCloud.boot();
+    updateBadges();
+    loadCatalog();
+
+    const saved = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; } })();
     switchSpace(SPACES[saved] ? saved : 'truck', true);
   </script>
 </body>
