@@ -239,6 +239,7 @@
               if (rec) {
                 rec.onHand = finalQty;
                 rec.actual = finalQty;
+                if (row.defaultLocation && (!rec.location || rec.location === 'UNASSIGNED')) rec.location = row.defaultLocation;
                 if (sap && !rec.materialNumber) rec.materialNumber = sap;
                 rec.source = source || 'SLOC 0160 Accurate';
                 pStore.put(rec);
@@ -252,7 +253,7 @@
                   onHand: finalQty,
                   actual: finalQty,
                   unitValue: null,
-                  location: 'UNASSIGNED',
+                  location: row.defaultLocation || 'UNASSIGNED',
                   compartment: '',
                   category: row.cat || 'Truck part',
                   notes: row.needsVerify ? 'Verify qty (cutoff on scan)' : '',
