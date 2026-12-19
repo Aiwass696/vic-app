@@ -1189,10 +1189,25 @@ const container = document.getElementById("canvas-container");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0d1218); // clean dark studio backdrop
 
-const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+const getViewportSize = () => ({
+  w: Math.max(1, container.clientWidth || window.innerWidth || document.documentElement.clientWidth || 800),
+  h: Math.max(1, container.clientHeight || window.innerHeight || document.documentElement.clientHeight || 600)
+});
+const __initVP = getViewportSize();
+const camera = new THREE.PerspectiveCamera(45, __initVP.w / __initVP.h, 0.1, 100);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setSize(container.clientWidth, container.clientHeight);
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+} catch (_e1) {
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: false });
+  } catch (e2) {
+    if (window.showTruckLoadError) window.showTruckLoadError(e2);
+    throw e2;
+  }
+}
+renderer.setSize(__initVP.w, __initVP.h);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3789,11 +3804,16 @@ dbInit().then(() => {
 });
 
 // Resize & Animation Loop
-window.addEventListener("resize", () => {
-  camera.aspect = container.clientWidth / container.clientHeight;
+const syncTruckViewport = () => {
+  const { w, h } = getViewportSize();
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(container.clientWidth, container.clientHeight);
-});
+  renderer.setSize(w, h);
+};
+window.addEventListener("resize", syncTruckViewport);
+if (window.ResizeObserver) new ResizeObserver(syncTruckViewport).observe(container);
+requestAnimationFrame(syncTruckViewport);
+setTimeout(syncTruckViewport, 250);
 
 const clock = new THREE.Clock();
 

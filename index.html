@@ -104,7 +104,7 @@
 
     /* Stage + Drawers */
     .stage { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; background: var(--bg); }
-    #space-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+    #space-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
     #loader {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 10px;
@@ -523,14 +523,19 @@
       if (!SPACES[key]) key = 'truck';
       openTab('3d');
       if (!force && activeSpace === key) return;
+      const wasEmpty = !activeSpace;
       activeSpace = key;
       try { localStorage.setItem(STORAGE_KEY, key); } catch (_) {}
       updateSpaceButtons(key);
       loaderText.textContent = 'Loading ' + SPACES[key].label + '…';
       loader.classList.remove('hidden');
       if (loadTimer) clearTimeout(loadTimer);
-      frame.setAttribute('src', 'about:blank');
-      loadTimer = setTimeout(() => { frame.setAttribute('src', SPACES[key].url); }, 70);
+      if (wasEmpty) {
+        frame.setAttribute('src', SPACES[key].url);
+      } else {
+        frame.setAttribute('src', 'about:blank');
+        loadTimer = setTimeout(() => { frame.setAttribute('src', SPACES[key].url); }, 90);
+      }
     }
 
     function reloadSpace() { switchSpace(activeSpace || 'truck', true); }
@@ -1146,7 +1151,7 @@
         `;
       } else {
         box.innerHTML = `
-          <div class="panel-sub">Sign in with your private VIC account to automatically sync inventory, restock lists, forms, and camera photos between your iMac and iPhone in real time.</div>
+          <div class="panel-sub">Optional: sign in with your private VIC account on personal devices to sync in real time, or close this box to stay 100% local and back up manually to OneDrive / Files below.</div>
           <input id="auth-email" class="input" type="email" placeholder="Email address" autocomplete="email" />
           <input id="auth-pass" class="input" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" />
           <div id="auth-msg" class="panel-sub" style="color:var(--amber);"></div>
