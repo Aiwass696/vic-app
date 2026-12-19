@@ -3074,8 +3074,7 @@ function openBulkheadFormModal(id) {
     if (!w) { setStatus("Allow popups to print", true); return; }
     const rowsHtml = Object.entries(vals).map(([k, v]) => `<tr><td style="padding:6px 10px;border:1px solid #ccc;font-weight:bold;width:35%">${k}</td><td style="padding:6px 10px;border:1px solid #ccc">${v.replace(/</g,"&lt;")}</td></tr>`).join("");
     const imgHtml = capturedPhotoDataUrl ? `<h3>Equipment Photo</h3><img src="${capturedPhotoDataUrl}" style="max-width:100%;max-height:360px;border:1px solid #ccc"/>` : "";
-    w.document.write(`<!doctype html><html><head><title>${cfg.title}</title></head><body style="font-family:-apple-system,sans-serif;padding:24px"><h2>${cfg.title}</h2><table style="border-collapse:collapse;width:100%">${rowsHtml}</table>${imgHtml}<script>window.onload=()=>window.print();<\/script><script src="./vic-space-bridge.js"></script>
-</body></html>`);
+    w.document.write(`<!doctype html><html><head><title>${cfg.title}</title></head><body style="font-family:-apple-system,sans-serif;padding:24px"><h2>${cfg.title}</h2><table style="border-collapse:collapse;width:100%">${rowsHtml}</table>${imgHtml}<script>window.onload=()=>window.print();<\/script></body></html>`);
     w.document.close();
   };
 
