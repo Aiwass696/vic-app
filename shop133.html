@@ -79,7 +79,7 @@ function backup(){if(!photoCache.size){alert('No photos of your own yet. Add one
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'shop133',v:1,photos:Object.fromEntries(photoCache)})],{type:'application/json'}));a.download='Shop133_Photo_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click()}
 // ---------- DOM helpers
 function ph(p){return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#eef1f4"/><text x="150" y="95" font-size="20" text-anchor="middle" fill="#7a8794" font-family="Arial">No photo yet</text><text x="150" y="125" font-size="16" text-anchor="middle" fill="#7a8794" font-family="Arial">'+p.no+'</text></svg>')}
-function pic(p,cls){const i=new Image();i.loading='lazy';i.decoding='async';i.className=cls;i.alt=p.desc;i.src=photoCache.get(p.no)||EMBEDDED_PICS[p.no]||(PIC+p.no+'.jpg?v=2');i.onerror=()=>{i.onerror=null;i.src=ph(p)};return i}
+function pic(p,cls){const i=new Image();i.decoding='async';i.className=cls;i.alt=p.desc;i.src=photoCache.get(p.no)||EMBEDDED_PICS[p.no]||(PIC+p.no+'.jpg?v=2');i.onerror=()=>{i.onerror=null;i.src=ph(p)};return i}
 function card(p,sc,edit){const d=document.createElement('div');d.appendChild(pic(p,'pic'));
  d.insertAdjacentHTML('beforeend','<h3>'+p.desc+'</h3><div class="meta">'+p.cat+' · <b>'+p.loc+'</b> · Qty <b>'+p.qty+'</b>'+(p.linked=='Yes'?' · Linked':'')+'</div>');
  if(edit){const h=photoCache.has(p.no),ac=document.createElement('div');ac.className='acts';
@@ -124,21 +124,25 @@ function corner(){fly(new THREE.Vector3(0,1.3,4.4),19,.85,.9)}function topview()
 document.getElementById('bCorner').onclick=corner;document.getElementById('bTop').onclick=topview;
 const el=R.domElement;let drag=null,moved=0;
 el.oncontextmenu=e=>e.preventDefault();
-el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.button==2||e.shiftKey};moved=0;goal=null;el.setPointerCapture(e.pointerId)};
+el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.button==2||e.shiftKey};moved=0;goal=null;try{el.setPointerCapture(e.pointerId)}catch(_){}};
 el.onpointerup=e=>{if(drag&&moved<5&&!drag.pan){const p=pick(e);if(p)select(p)}drag=null};
-el.onpointermove=e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+el.onpointercancel=()=>{drag=null};
+el.onpointerleave=()=>{drag=null;hover(null,{clientX:0,clientY:0})};
+window.addEventListener('blur',()=>{drag=null});
+el.onpointermove=e=>{if(drag&&e.pointerType==='mouse'&&e.buttons===0){drag=null}if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(drag.pan){const k=dist*.0017;tgt.x+=-dx*Math.cos(th)*k-dy*Math.sin(th)*k;tgt.z+=dx*Math.sin(th)*k-dy*Math.cos(th)*k}else{th-=dx*.005;ph_=Math.max(.15,Math.min(1.52,ph_-dy*.005))}hover(null,e);return}
  hover(pick(e),e)};
+el.addEventListener('mousemove',e=>{if(!drag)hover(pick(e),e)});
 el.onwheel=e=>{e.preventDefault();dist=Math.max(1.6,Math.min(40,dist*(1+e.deltaY*.001)));goal=null};
 el.ondblclick=e=>{const p=pick(e);if(p)openCat(p.unit,p)};
 const keys={};onkeydown=e=>{if(e.target.tagName=='INPUT')return;if(cat.style.display=='block'){if(e.key=='Escape')closeCat();return}if(/^[0-9]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey){q.focus();return}if(e.key=='/'){e.preventDefault();q.focus();return}keys[e.key.toLowerCase()]=1;if(e.key=='Escape')closeCat()};onkeyup=e=>keys[e.key.toLowerCase()]=0;
-onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+const syncCanvasSize=()=>{const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight;if(w&&h){R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}};onresize=syncCanvasSize;setTimeout(syncCanvasSize,120);
 const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
-function pick(e){mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(bodies,false)[0];return h?h.object.userData.p:null}
+function pick(e){const rcBox=el.getBoundingClientRect();if(!rcBox.width||!rcBox.height)return null;mv.set(((e.clientX-rcBox.left)/rcBox.width)*2-1,-((e.clientY-rcBox.top)/rcBox.height)*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(bodies,false)[0];return h?h.object.userData.p:null}
 // ---------- hover tooltip
 const tip=document.getElementById('tip');let hp=null;
 function hover(p,e){if(p!==hp){hp=p;tip.innerHTML='';if(p){tip.appendChild(card(p,1.45));hl.position.copy(p.body.getWorldPosition(new THREE.Vector3()));hl.visible=true;tip.style.display='block'}else{hl.visible=false;tip.style.display='none'}el.style.cursor=p?'pointer':'default'}
- if(p){const w=320,h2=tip.offsetHeight;tip.style.left=Math.min(e.clientX+18,innerWidth-w-8)+'px';tip.style.top=Math.max(54,Math.min(e.clientY+12,innerHeight-h2-8))+'px'}}
+ if(p){const w=320,h2=tip.offsetHeight||360;tip.style.left=Math.max(8,Math.min(e.clientX+18,innerWidth-w-8))+'px';tip.style.top=Math.max(54,Math.min(e.clientY+12,innerHeight-h2-8))+'px'}}
 function select(p){sl.position.copy(p.body.getWorldPosition(new THREE.Vector3()));sl.visible=true;fly(new THREE.Vector3(p.pos.x,p.pos.y,p.pos.z-.3),7.5,0,1.22);
  const pb=document.getElementById('pinb');pb.innerHTML='';pinP=p;pb.appendChild(card(p,1.45,true));document.getElementById('pin').style.display='block'}
 document.getElementById('pinx').onclick=()=>{document.getElementById('pin').style.display='none';sl.visible=false};
