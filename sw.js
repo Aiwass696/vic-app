@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vic-app-v12-dual-space';
+const CACHE_NAME = 'vic-app-v12-dual-space-r2';
 const ASSETS = [
   './',
   './index.html',
