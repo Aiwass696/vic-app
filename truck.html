@@ -898,7 +898,7 @@ const DATA = {
     title: "Drawer A4 \u00b7 Cabinet A (Ranger 5060-8)",
     sub: "Open drawer \u2014 bargun & CO2 regulators moved to Shelf T2",
     status: "open",
-    groups: [["Status", ["Open \u2014 previous items (#134212FR & #1146281) moved to Shelf T2"]]]
+    groups: [["Status", ["Open \u2014 bargun & high-pressure CO2 regulator moved to Shelf T2"]]]
   },
   "A5": {
     title: "Drawer A5 · Ranger Design 5060-8",
@@ -2218,7 +2218,7 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
         title: "Drawer A4 \u00b7 Cabinet A (Ranger 5060-8)",
         sub: "Open drawer \u2014 bargun & CO2 regulators moved to Shelf T2",
         status: "open",
-        groups: [["Status", ["Open \u2014 previous items (#134212FR & #1146281) moved to Shelf T2"]]]
+        groups: [["Status", ["Open \u2014 bargun & high-pressure CO2 regulator moved to Shelf T2"]]]
       };
       DATA["T1"] = {
         title: "Shelf T1 \u00b7 Upper Overhead Tray",
@@ -4175,6 +4175,22 @@ function pushTo3D(){const t=T();if(!t||!t.applyInventory)return;try{const map={}
 async function seed(){const existing=await all('parts');if(existing.length)return;const catalog=window.allParts?window.allParts():[];for(const p of catalog){const loc=p.locs?.[0]||'';await put('parts',{id:'part-'+p.key,number:p.key,description:p.line,onHand:null,actual:null,unitValue:null,location:loc,compartment:'',category:p.decal?'Decal / linetape':'Truck part',notes:'',source:'Existing 3D truck catalog'});}}
 async function migrate(){
   parts=await all('parts');
+  // Reconcile moved items: if a part is no longer listed at its saved location, move it to where the 3D plan lists it now
+  try{
+    const t=T(); const cat=window.allParts?window.allParts():[]; const locsByKey=new Map();
+    cat.forEach(c=>{if(c.locs&&c.locs.length)locsByKey.set(String(c.key).toUpperCase(),c.locs)});
+    for(const p of parts){
+      const locs=locsByKey.get(String(p.number||'').toUpperCase());
+      if(!locs||!p.location||locs.includes(p.location))continue;
+      const from=p.location; p.location=locs[0]; p.compartment='';
+      if(!Array.isArray(p.history))p.history=[];
+      p.history.push({at:new Date().toISOString(),type:'move',note:'Auto-moved '+from+' \u2192 '+p.location+' (matches current 3D plan)'});
+      await put('parts',p);
+    }
+    // Drop status-note pseudo parts (e.g. "Open \u2014 ... moved to ...") that were seeded as items
+    for(const p of parts){ if(/^Open\s*[\u2014-]/.test(p.description||'')&&!locsByKey.has(String(p.number||'').toUpperCase())){ try{await del('parts',p.id)}catch(_){} } }
+    parts=await all('parts');
+  }catch(e){console.warn('Move reconcile skipped:',e)}
   for(const p of parts){let ch=false;
     if(p.materialNumber===undefined){const m=/Material:\s*(\d+)/.exec(p.description||'');p.materialNumber=m?m[1]:'';ch=true}
     if(!Array.isArray(p.history)){p.history=[];ch=true}
