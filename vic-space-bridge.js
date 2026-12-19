@@ -195,11 +195,103 @@
     });
   }
 
+  // Apply accurate SLOC counts (Dec 19 baseline or fresh Boss Excel / Notes PDF import) to Truck IndexedDB
+  async function applyTruckSlocCounts(payload) {
+    if (SPACE !== 'truck' || !payload || typeof indexedDB === 'undefined') return;
+    const { items, overrides, source, verifiedDate, force } = payload;
+    return new Promise((resolve) => {
+      const req = indexedDB.open('vehicle-inventory-control', 2);
+      req.onerror = () => resolve(false);
+      req.onsuccess = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('parts') || !db.objectStoreNames.contains('meta')) {
+          db.close();
+          return resolve(false);
+        }
+        const txCheck = db.transaction(['meta', 'parts'], 'readonly');
+        const mReq = txCheck.objectStore('meta').get('slocBaselineApplied');
+        const pReq = txCheck.objectStore('parts').getAll();
+        txCheck.oncomplete = () => {
+          const appliedTag = mReq.result ? mReq.result.value : null;
+          if (!force && appliedTag === verifiedDate) {
+            db.close();
+            return resolve(true);
+          }
+          const existing = pReq.result || [];
+          const byNum = new Map();
+          const byMat = new Map();
+          for (const p of existing) {
+            if (p.number) byNum.set(String(p.number).trim().toUpperCase(), p);
+            if (p.materialNumber) byMat.set(String(p.materialNumber).trim(), p);
+          }
+          const txW = db.transaction(['parts', 'meta'], 'readwrite');
+          const pStore = txW.objectStore('parts');
+          const seenIds = new Set();
+
+          if (Array.isArray(items)) {
+            for (const row of items) {
+              const sap = String(row.sap || '').trim();
+              const old = String(row.old || '').trim();
+              const key = old || sap;
+              const qty = overrides && (overrides[sap] !== undefined ? overrides[sap] : overrides[old]);
+              const finalQty = qty !== undefined ? qty : row.qty;
+              let rec = (sap && byMat.get(sap)) || (old && byNum.get(old.toUpperCase())) || (sap && byNum.get(sap.toUpperCase()));
+              if (rec) {
+                rec.onHand = finalQty;
+                rec.actual = finalQty;
+                if (sap && !rec.materialNumber) rec.materialNumber = sap;
+                rec.source = source || 'SLOC 0160 Accurate';
+                pStore.put(rec);
+                seenIds.add(rec.id);
+              } else if (key) {
+                const newRec = {
+                  id: 'part-' + key,
+                  number: key,
+                  materialNumber: sap,
+                  description: row.desc || key,
+                  onHand: finalQty,
+                  actual: finalQty,
+                  unitValue: null,
+                  location: 'UNASSIGNED',
+                  compartment: '',
+                  category: row.cat || 'Truck part',
+                  notes: row.needsVerify ? 'Verify qty (cutoff on scan)' : '',
+                  source: source || 'SLOC 0160 Accurate',
+                  history: []
+                };
+                pStore.put(newRec);
+                seenIds.add(newRec.id);
+              }
+            }
+          } else if (overrides && typeof overrides === 'object') {
+            for (const p of existing) {
+              const val = (p.materialNumber && overrides[p.materialNumber] !== undefined)
+                ? overrides[p.materialNumber]
+                : (p.number && overrides[p.number] !== undefined ? overrides[p.number] : undefined);
+              if (val !== undefined) {
+                p.onHand = val;
+                p.actual = val;
+                p.source = source || 'SLOC Import';
+                pStore.put(p);
+              }
+            }
+          }
+          txW.objectStore('meta').put({ key: 'slocBaselineApplied', value: verifiedDate || new Date().toISOString().slice(0, 10) });
+          txW.oncomplete = () => { db.close(); resolve(true); };
+          txW.onerror = () => { db.close(); resolve(false); };
+        };
+      };
+    });
+  }
+
   // Listen to parent shell commands
   window.addEventListener('message', async (ev) => {
     const msg = ev.data;
     if (!msg || !msg.__vicPro) return;
     switch (msg.type) {
+      case 'APPLY_TRUCK_SLOC':
+        await applyTruckSlocCounts(msg.payload);
+        break;
       case 'FOCUS_TARGET':
         focusTarget(msg.payload);
         break;

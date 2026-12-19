@@ -9,6 +9,8 @@
     FORMS: 'vic_pro_forms_v1',
     QUEUE: 'vic_pro_offline_queue_v1',
     SHOP_QTY: 'vic_pro_shop133_qty_v1',
+    TRUCK_QTY: 'vic_pro_truck_qty_v1',
+    SLOC_META: 'vic_pro_sloc_meta_v1',
     LAST_SYNC: 'vic_pro_last_sync_v1',
     DEVICE: 'vic_pro_device_label_v1',
     CUSTOM_PHOTOS: 'vic_pro_custom_photos_meta_v1'
@@ -91,6 +93,8 @@
     activity: loadJSON(LS.ACTIVITY, []),
     forms: loadJSON(LS.FORMS, []),
     shopQtyOverrides: loadJSON(LS.SHOP_QTY, {}),
+    truckQtyOverrides: loadJSON(LS.TRUCK_QTY, {}),
+    slocMeta: loadJSON(LS.SLOC_META, { date: '2026-12-19', source: 'December_19_Accurate.xlsx' }),
     queue: loadJSON(LS.QUEUE, [])
   };
 
@@ -417,7 +421,47 @@
     enqueue({
       kind: 'snapshot_upsert',
       space: 'global',
-      payload: { shopQtyOverrides: state.shopQtyOverrides, updatedAt: new Date().toISOString() }
+      payload: {
+        shopQtyOverrides: state.shopQtyOverrides,
+        truckQtyOverrides: state.truckQtyOverrides,
+        slocMeta: state.slocMeta,
+        updatedAt: new Date().toISOString()
+      }
+    });
+  }
+
+  function applySlocCounts(space, updates, metaInfo) {
+    // updates: Array<{ key, sap, old, qty, desc, location }>
+    const now = new Date().toISOString();
+    if (space === 'truck') {
+      for (const u of updates) {
+        if (u.qty === null || u.qty === undefined) continue;
+        if (u.sap) state.truckQtyOverrides[u.sap] = u.qty;
+        if (u.old) state.truckQtyOverrides[u.old] = u.qty;
+        if (u.key) state.truckQtyOverrides[u.key] = u.qty;
+      }
+      saveJSON(LS.TRUCK_QTY, state.truckQtyOverrides);
+      state.slocMeta = {
+        date: (metaInfo && metaInfo.date) || now.slice(0, 10),
+        source: (metaInfo && metaInfo.source) || 'SLOC Import',
+        updatedCount: updates.length
+      };
+      saveJSON(LS.SLOC_META, state.slocMeta);
+      emit('truckQty', { overrides: state.truckQtyOverrides, slocMeta: state.slocMeta });
+    } else {
+      for (const u of updates) {
+        if (u.qty === null || u.qty === undefined || u.baseQty === undefined) continue;
+        state.shopQtyOverrides[u.key] = u.qty - u.baseQty;
+      }
+      saveJSON(LS.SHOP_QTY, state.shopQtyOverrides);
+      emit('shopQty', state.shopQtyOverrides);
+    }
+    pushGlobalSnapshot();
+    logActivity({
+      action: 'count',
+      space,
+      description: `SLOC Count Import (${updates.length} parts updated from ${(metaInfo && metaInfo.source) || 'file'})`,
+      details: { count: updates.length, source: metaInfo && metaInfo.source }
     });
   }
 
@@ -470,10 +514,21 @@
       }
       if (!sRes.error && sRes.data) {
         for (const snap of sRes.data) {
-          if (snap.space === 'global' && snap.payload && snap.payload.shopQtyOverrides) {
-            state.shopQtyOverrides = { ...snap.payload.shopQtyOverrides, ...state.shopQtyOverrides };
-            saveJSON(LS.SHOP_QTY, state.shopQtyOverrides);
-            emit('shopQty', state.shopQtyOverrides);
+          if (snap.space === 'global' && snap.payload) {
+            if (snap.payload.shopQtyOverrides) {
+              state.shopQtyOverrides = { ...snap.payload.shopQtyOverrides, ...state.shopQtyOverrides };
+              saveJSON(LS.SHOP_QTY, state.shopQtyOverrides);
+              emit('shopQty', state.shopQtyOverrides);
+            }
+            if (snap.payload.truckQtyOverrides) {
+              state.truckQtyOverrides = { ...snap.payload.truckQtyOverrides, ...state.truckQtyOverrides };
+              saveJSON(LS.TRUCK_QTY, state.truckQtyOverrides);
+              if (snap.payload.slocMeta) {
+                state.slocMeta = snap.payload.slocMeta;
+                saveJSON(LS.SLOC_META, state.slocMeta);
+              }
+              emit('truckQty', { overrides: state.truckQtyOverrides, slocMeta: state.slocMeta });
+            }
           } else if (snap.space === 'truck' && snap.payload) {
             emit('remoteSnapshot', snap);
           }
@@ -552,6 +607,7 @@
     completeTransfer,
     logActivity,
     saveFormRecord,
+    applySlocCounts,
     pushSpaceSnapshot,
     uploadCustomPhoto,
     getDeviceLabel,

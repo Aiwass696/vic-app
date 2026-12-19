@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vic-app-v13-pro-cloud-r5';
+const CACHE_NAME = 'vic-app-v13-pro-cloud-r6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,11 +9,16 @@ const CORE_ASSETS = [
   './icon-512.svg',
   './vic-v11-bridge.js',
   './vic-cloud.js',
+  './vic-importer.js',
   './vic-space-bridge.js',
   './vendor/pdf-lib.min.js',
   './vendor/tailwindcss.js',
   './vendor/supabase.min.js',
+  './vendor/xlsx.full.min.js',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
   './assets/catalog-index.json',
+  './assets/dec19-accurate-counts.json',
   './assets/textures/rug.jpg',
   './assets/textures/frame-red.webp',
   './assets/textures/frame-blue.webp',

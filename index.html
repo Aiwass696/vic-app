@@ -12,7 +12,10 @@
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
   <script src="./vendor/supabase.min.js"></script>
+  <script src="./vendor/xlsx.full.min.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
   <script src="./vic-cloud.js"></script>
+  <script src="./vic-importer.js"></script>
   <style>
     :root {
       --bg: #090d14;
@@ -300,6 +303,7 @@
             <button class="chip" data-filter="truck" onclick="setSearchFilter('truck')">Truck</button>
             <button class="chip" data-filter="shop133" onclick="setSearchFilter('shop133')">Shop 133</button>
             <button class="chip" data-filter="linked" onclick="setSearchFilter('linked')">Cross-Linked</button>
+            <button class="chip" data-filter="zero" onclick="setSearchFilter('zero')">Out of Stock (0)</button>
           </div>
         </div>
         <div class="panel-body">
@@ -335,16 +339,18 @@
         <div class="panel-head">
           <div>
             <h2 class="panel-title">🛠️ Pro Field Tools</h2>
-            <div class="panel-sub">Missing-Photo Sweeper, Guided Cycle Counts &amp; Barcode Scanner</div>
+            <div class="panel-sub">100% Local SLOC Importer (Excel / Apple Notes PDF) · Photo Sweeper · Cycle Count</div>
           </div>
           <div class="chip-row">
-            <button class="chip active" id="tool-tab-photos" onclick="setToolSub('photos')">📷 Photo Sweeper</button>
+            <button class="chip active" id="tool-tab-import" onclick="setToolSub('import')">📥 SLOC Import</button>
+            <button class="chip" id="tool-tab-photos" onclick="setToolSub('photos')">📷 Photo Sweeper</button>
             <button class="chip" id="tool-tab-cycle" onclick="setToolSub('cycle')">📋 Cycle Count</button>
             <button class="btn sm primary" onclick="launchActiveScanner()">🔍 Barcode Scan</button>
           </div>
         </div>
         <div class="panel-body" id="tools-body"></div>
         <input id="sweeper-file" type="file" accept="image/*" capture="environment" style="display:none" />
+        <input id="sloc-file-input" type="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display:none" />
       </section>
 
       <!-- PANEL 4: CHARTER FORMS & PERMANENT AUDIT LOG -->
@@ -443,12 +449,14 @@
     let catalog = { truck: [], shop133: [], truckLocations: [] };
     let searchFilter = 'all';
     let restockFilter = 'open';
-    let toolSub = 'photos';
+    let toolSub = 'import';
     let formsSub = 'new';
     let cycleScope = 'B1';
     let cycleCounts = {};
     let sweeperTarget = null;
     let customPhotoPreview = {};
+    let dec19Baseline = null;
+    let importState = { target: 'truck', fileName: '', summary: '', preview: null, markMissingZero: false, pasteOpen: false };
 
     // Service Worker
     if ('serviceWorker' in navigator && (
@@ -480,16 +488,33 @@
       } catch (_) {}
     }
 
-    // Load Unified Catalog Index
+    // Load Unified Catalog Index + Dec 19 Accurate SLOC Baseline
     async function loadCatalog() {
       try {
-        const res = await fetch('./assets/catalog-index.json');
-        catalog = await res.json();
+        const [catRes, baseRes] = await Promise.all([
+          fetch('./assets/catalog-index.json'),
+          fetch('./assets/dec19-accurate-counts.json').catch(() => null)
+        ]);
+        catalog = await catRes.json();
+        if (baseRes && baseRes.ok) dec19Baseline = await baseRes.json();
+        syncTruckBaselineToIframe(false);
         renderSearch();
         if (activeTab === 'tools') renderTools();
       } catch (e) {
         console.warn('Catalog load failed:', e);
       }
+    }
+
+    function syncTruckBaselineToIframe(force = false) {
+      if (activeSpace !== 'truck' || !dec19Baseline) return;
+      const st = window.VICCloud.getState();
+      postToSpace('APPLY_TRUCK_SLOC', {
+        items: dec19Baseline.items,
+        overrides: st.truckQtyOverrides || {},
+        source: (st.slocMeta && st.slocMeta.source) || dec19Baseline.source,
+        verifiedDate: (st.slocMeta && st.slocMeta.date) || dec19Baseline.verifiedDate,
+        force
+      });
     }
 
     // Space Switcher
@@ -501,6 +526,8 @@
           postToSpace('SET_OUTDOOR', document.body.classList.contains('outdoor'));
           if (activeSpace === 'shop133') {
             postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
+          } else if (activeSpace === 'truck') {
+            syncTruckBaselineToIframe(false);
           }
           if (pendingFocus) {
             postToSpace('FOCUS_TARGET', pendingFocus);
@@ -604,10 +631,17 @@
       return Math.max(0, (Number(item.qty) || 0) + delta);
     }
 
+    function effectiveTruckQty(item) {
+      const ov = window.VICCloud.getState().truckQtyOverrides || {};
+      if (item.sap && ov[item.sap] !== undefined) return ov[item.sap];
+      if (item.no && ov[item.no] !== undefined) return ov[item.no];
+      return item.qty;
+    }
+
     function renderSearch() {
       const q = (document.getElementById('global-search-input').value || '').trim().toLowerCase();
       let pool = [];
-      if (searchFilter === 'all' || searchFilter === 'truck' || searchFilter === 'linked') {
+      if (searchFilter === 'all' || searchFilter === 'truck' || searchFilter === 'linked' || searchFilter === 'zero') {
         pool = pool.concat(catalog.truck || []);
       }
       if (searchFilter === 'all' || searchFilter === 'shop133') {
@@ -615,6 +649,8 @@
       }
       if (searchFilter === 'linked') {
         pool = pool.filter((x) => x.shop133No);
+      } else if (searchFilter === 'zero') {
+        pool = pool.filter((x) => x.space === 'truck' && effectiveTruckQty(x) === 0);
       }
       if (q) {
         const terms = q.split(/\s+/);
@@ -625,8 +661,10 @@
       }
       const total = pool.length;
       const shown = pool.slice(0, 80);
+      const slocMeta = window.VICCloud.getState().slocMeta || {};
+      const slocNote = slocMeta.date ? ` · Truck SLOC Verified ${slocMeta.date}` : '';
       document.getElementById('search-summary').textContent =
-        `Showing ${shown.length} of ${total} parts (${(catalog.truck || []).length} Truck · ${(catalog.shop133 || []).length} Shop 133)`;
+        `Showing ${shown.length} of ${total} parts (${(catalog.truck || []).length} Truck · ${(catalog.shop133 || []).length} Shop 133${slocNote})`;
 
       const wrap = document.getElementById('search-results');
       if (!shown.length) {
@@ -641,11 +679,21 @@
         const spaceBadge = it.space === 'truck'
           ? `<span class="badge truck">Truck · ${esc(it.location)}</span>`
           : `<span class="badge shop">Shop 133 · ${esc(it.location)}</span>`;
-        const extra = it.space === 'shop133'
-          ? `<span>Qty: <b>${effectiveShopQty(it)}</b></span>`
-          : (it.shop133No ? `<span class="badge link">In Shop 133: ${esc(it.shop133Loc)} (Qty ${it.shop133Qty})</span>` : '');
+        let extra = '';
+        if (it.space === 'shop133') {
+          extra = `<span>Qty: <b>${effectiveShopQty(it)}</b></span>`;
+        } else {
+          const tq = effectiveTruckQty(it);
+          const qtyBadge = tq === 0
+            ? `<span class="badge urgent">Truck Qty: 0</span>`
+            : (tq !== null && tq !== undefined
+              ? `<span class="badge truck">Truck Qty: ${tq}</span>`
+              : (it.needsVerify ? `<span class="badge warn">Verify Qty</span>` : ''));
+          const shopLink = it.shop133No ? `<span class="badge link">Shop 133: ${esc(it.shop133Loc)} (Qty ${it.shop133Qty})</span>` : '';
+          extra = `${qtyBadge} ${shopLink}`;
+        }
         const safePayload = esc(JSON.stringify({
-          part_number: it.shop133No || it.no,
+          part_number: it.shop133No || it.sap || it.no,
           description: it.desc,
           from_space: 'shop133',
           from_location: it.shop133Loc || (it.space === 'shop133' ? it.location : ''),
@@ -666,7 +714,7 @@
               </div>
             </div>
             <div class="item-actions">
-              <button class="btn sm" onclick='locateIn3D("${it.space}", ${locPayload})'>🎯 Locate 3D</button>
+              ${it.location !== 'UNASSIGNED' ? `<button class="btn sm" onclick='locateIn3D("${it.space}", ${locPayload})'>🎯 Locate 3D</button>` : ''}
               <button class="btn sm primary" onclick='quickQueueRestock(${safePayload})'>+ Restock</button>
             </div>
           </div>
@@ -786,11 +834,13 @@
       toast('Added to Restock Pull List');
     }
 
-    // ---------------- FIELD TOOLS (PHOTO SWEEPER + CYCLE COUNT) ----------------
+    // ---------------- FIELD TOOLS (SLOC IMPORT + PHOTO SWEEPER + CYCLE COUNT) ----------------
     function setToolSub(sub) {
       toolSub = sub;
-      document.getElementById('tool-tab-photos').classList.toggle('active', sub === 'photos');
-      document.getElementById('tool-tab-cycle').classList.toggle('active', sub === 'cycle');
+      ['import', 'photos', 'cycle'].forEach((s) => {
+        const el = document.getElementById('tool-tab-' + s);
+        if (el) el.classList.toggle('active', s === sub);
+      });
       renderTools();
     }
 
@@ -801,7 +851,111 @@
 
     function renderTools() {
       const body = document.getElementById('tools-body');
-      if (toolSub === 'photos') {
+      if (toolSub === 'import') {
+        const slocMeta = window.VICCloud.getState().slocMeta || { date: '2026-12-19', source: 'December_19_Accurate.xlsx' };
+        const truckParts = (catalog.truck || []).filter((x) => effectiveTruckQty(x) !== null || x.needsVerify);
+        const totalUnits = truckParts.reduce((a, x) => a + (Number(effectiveTruckQty(x)) || 0), 0);
+        const zeroCount = truckParts.filter((x) => effectiveTruckQty(x) === 0).length;
+        const verifyList = truckParts.filter((x) => x.needsVerify && effectiveTruckQty(x) === null);
+
+        let previewHtml = '';
+        if (importState.preview) {
+          const { matched, unmatched, missingFromImport } = importState.preview;
+          const changed = matched.filter((m) => m.changed);
+          const same = matched.filter((m) => !m.changed);
+          previewHtml = `
+            <div class="card" style="border-color:var(--accent-2);">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong style="font-size:14px;">Preview: ${esc(importState.fileName)}</strong>
+                  <div class="panel-sub">${matched.length} matched (${changed.length} changed · ${same.length} unchanged) · ${unmatched.length} new/unmatched</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn sm" onclick="importState.preview=null;renderTools()">Cancel</button>
+                  <button class="btn sm green" onclick="commitSlocImport()">✓ Apply ${matched.filter(m => m.selected).length} Counts</button>
+                </div>
+              </div>
+              ${missingFromImport.length ? `
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);">
+                  <input type="checkbox" ${importState.markMissingZero ? 'checked' : ''} onchange="importState.markMissingZero=this.checked;renderTools()" />
+                  Also set ${missingFromImport.length} items missing from this file to <b>Qty = 0</b> (use for full SLOC Excel exports, leave unchecked for partial scans)
+                </label>
+              ` : ''}
+              <div style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;">
+                ${[...changed, ...same].slice(0, 120).map((m, idx) => `
+                  <div class="item-row" style="padding:8px;">
+                    <input type="checkbox" ${m.selected ? 'checked' : ''} onchange="toggleImportRow('${esc(m.itemKey)}', this.checked)" />
+                    <div class="item-info">
+                      <div class="item-title" style="font-size:12.5px;">${esc(m.desc)}</div>
+                      <div class="item-meta">
+                        <span class="badge ${importState.target === 'truck' ? 'truck' : 'shop'}">${esc(m.location || importState.target)}</span>
+                        <span>#${esc(m.old || m.sap)}</span>
+                        <span>${m.oldQty ?? '—'} → <b>${m.newQty ?? '—'}</b></span>
+                        ${m.changed ? `<span class="badge ${m.delta < 0 ? 'urgent' : 'shop'}">${m.delta !== null ? (m.delta > 0 ? '+' + m.delta : m.delta) : 'NEW'}</span>` : `<span class="badge">Same</span>`}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        body.innerHTML = `
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val" style="font-size:15px;color:var(--green);">${esc(slocMeta.date || '2026-12-19')}</div><div class="stat-lbl">Last Verified SLOC Sync</div></div>
+            <div class="stat-box"><div class="stat-val">${totalUnits.toLocaleString()}</div><div class="stat-lbl">Accurate Truck Units</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--red);">${zeroCount}</div><div class="stat-lbl">Out-of-Stock Slots (0)</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--amber);">${verifyList.length}</div><div class="stat-lbl">Needs Qty Verify</div></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:14.5px;">📥 Update Counts from Boss Excel or Apple Notes Scan PDF</div>
+                <div class="panel-sub">100% local in Safari — files never leave your device or touch any corporate portal. Current baseline: <b>${esc(slocMeta.source || 'December_19_Accurate.xlsx')}</b>.</div>
+              </div>
+              <div class="chip-row">
+                <button class="chip ${importState.target === 'truck' ? 'active' : ''}" onclick="importState.target='truck';renderTools()">Truck (SLOC 0160)</button>
+                <button class="chip ${importState.target === 'shop133' ? 'active' : ''}" onclick="importState.target='shop133';renderTools()">Shop 133</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+              <button class="btn primary" onclick="pickSlocFile()">📂 Choose Excel (.xlsx/.csv) or Apple Notes Scan (.pdf)</button>
+              <button class="btn" onclick="importState.pasteOpen=!importState.pasteOpen;renderTools()">📋 Paste OCR / Table Text</button>
+              ${zeroCount ? `<button class="btn sm" onclick="openTab('search');setSearchFilter('zero')">View ${zeroCount} Out-of-Stock</button>` : ''}
+            </div>
+            ${importState.pasteOpen ? `
+              <textarea id="sloc-paste-box" class="textarea" rows="4" placeholder="Paste lines from Apple Notes Scan or a table (e.g. 150032261 CLAMP STEPLESS 15.7MM 25)..."></textarea>
+              <div><button class="btn sm primary" onclick="runSlocTextParse()">Parse Pasted Text</button></div>
+            ` : ''}
+          </div>
+
+          ${previewHtml}
+
+          ${verifyList.length ? `
+            <div class="card" style="border-color:rgba(245,158,11,.5);">
+              <div style="font-weight:800;font-size:13.5px;color:#fbbf24;">⚠️ ${verifyList.length} Cutoff Row Needing Qty Confirmation</div>
+              ${verifyList.map((it) => `
+                <div class="item-row">
+                  <div class="item-info">
+                    <div class="item-title">${esc(it.desc)}</div>
+                    <div class="item-meta">
+                      <span class="badge truck">Truck · ${esc(it.location)}</span>
+                      <span>#${esc(it.no)}</span>
+                      <span>SAP ${esc(it.sap)}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input id="ver-${esc(it.sap || it.no)}" class="input" style="width:76px;padding:6px;text-align:center;" type="number" min="0" placeholder="Qty" />
+                    <button class="btn sm green" onclick="verifySingleQty('${esc(it.sap || it.no)}','${esc(it.sap || '')}','${esc(it.no)}')">Save</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+      } else if (toolSub === 'photos') {
         const allItems = [...(catalog.truck || []), ...(catalog.shop133 || [])];
         const missing = allItems.filter((it) => !it.photo && !customPhotoPreview[`${it.space}:${it.no}`]);
         const covered = allItems.length - missing.length;
@@ -853,11 +1007,12 @@
                 <button class="btn sm" onclick="exportCycleCountCSV()">⬇ Export CSV</button>
               </div>
             </div>
-            <div class="panel-sub">${items.length} items in scope — enter counted qty below; variances are logged automatically.</div>
+            <div class="panel-sub">${items.length} items in scope — enter counted qty below; variances against your verified SLOC counts are flagged automatically.</div>
           </div>
           ${items.map((it) => {
             const k = `${it.space}:${it.no}:${it.location}`;
-            const exp = it.space === 'shop133' ? effectiveShopQty(it) : '';
+            const expRaw = it.space === 'shop133' ? effectiveShopQty(it) : effectiveTruckQty(it);
+            const exp = (expRaw !== null && expRaw !== undefined) ? expRaw : '';
             const val = cycleCounts[k] !== undefined ? cycleCounts[k] : '';
             const variance = (exp !== '' && val !== '') ? (Number(val) - Number(exp)) : null;
             return `
@@ -867,7 +1022,7 @@
                   <div class="item-meta">
                     <span>#${esc(it.no)}</span>
                     <span>${esc(it.location)}</span>
-                    ${exp !== '' ? `<span>Expected: <b>${exp}</b></span>` : ''}
+                    ${exp !== '' ? `<span>SLOC Qty: <b>${exp}</b></span>` : ''}
                     ${variance !== null ? `<span class="badge ${variance === 0 ? 'shop' : 'urgent'}">${variance === 0 ? 'Match' : (variance > 0 ? '+' + variance : variance)}</span>` : ''}
                   </div>
                 </div>
@@ -879,6 +1034,107 @@
           }).join('')}
         `;
       }
+    }
+
+    function pickSlocFile() {
+      const inp = document.getElementById('sloc-file-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    document.getElementById('sloc-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      toast('Parsing ' + file.name + ' locally…');
+      try {
+        const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+        const parsed = isPdf
+          ? await window.VICImporter.parsePDF(file, catalog)
+          : await window.VICImporter.parseSpreadsheet(file);
+        if (!parsed.rows.length) {
+          toast('No part numbers + quantities detected in ' + file.name);
+          return;
+        }
+        const curFn = importState.target === 'shop133' ? effectiveShopQty : effectiveTruckQty;
+        importState.fileName = file.name;
+        importState.markMissingZero = !!parsed.isFullExport;
+        importState.preview = window.VICImporter.reconcile(parsed.rows, catalog, curFn, importState.target);
+        toast(`Parsed ${parsed.rows.length} rows (${importState.preview.matched.length} matched)`);
+        renderTools();
+      } catch (err) {
+        console.error(err);
+        toast(err.message || 'Could not parse file');
+      }
+    });
+
+    function runSlocTextParse() {
+      const box = document.getElementById('sloc-paste-box');
+      if (!box || !box.value.trim()) return toast('Paste some text first');
+      const parsed = window.VICImporter.parsePastedText(box.value, catalog);
+      if (!parsed.rows.length) return toast('No matching part numbers + quantities found');
+      const curFn = importState.target === 'shop133' ? effectiveShopQty : effectiveTruckQty;
+      importState.fileName = 'Pasted Text (' + parsed.rows.length + ' lines)';
+      importState.markMissingZero = false;
+      importState.preview = window.VICImporter.reconcile(parsed.rows, catalog, curFn, importState.target);
+      renderTools();
+    }
+
+    function toggleImportRow(key, checked) {
+      if (!importState.preview) return;
+      const row = importState.preview.matched.find((m) => m.itemKey === key);
+      if (row) row.selected = checked;
+    }
+
+    function commitSlocImport() {
+      if (!importState.preview) return;
+      const chosen = importState.preview.matched.filter((m) => m.selected && m.newQty !== null);
+      const updates = chosen.map((m) => ({
+        key: m.itemKey,
+        sap: m.sap,
+        old: m.old,
+        qty: m.newQty,
+        baseQty: m.item.qty,
+        desc: m.desc,
+        location: m.location
+      }));
+      if (importState.markMissingZero) {
+        for (const miss of importState.preview.missingFromImport) {
+          updates.push({
+            key: miss.itemKey,
+            sap: miss.item.sap || '',
+            old: miss.item.no || '',
+            qty: 0,
+            baseQty: miss.item.qty,
+            desc: miss.item.desc,
+            location: miss.item.location
+          });
+        }
+      }
+      if (!updates.length) return toast('No quantities selected to update');
+      window.VICCloud.applySlocCounts(importState.target, updates, {
+        date: new Date().toISOString().slice(0, 10),
+        source: importState.fileName
+      });
+      if (importState.target === 'truck') syncTruckBaselineToIframe(true);
+      else postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
+      importState.preview = null;
+      toast(`Updated ${updates.length} ${importState.target === 'truck' ? 'Truck' : 'Shop 133'} quantities!`);
+      renderTools();
+      renderSearch();
+    }
+
+    function verifySingleQty(key, sap, old) {
+      const inp = document.getElementById('ver-' + key);
+      if (!inp || inp.value === '') return toast('Enter a quantity');
+      const qty = Math.max(0, Math.round(Number(inp.value)));
+      window.VICCloud.applySlocCounts('truck', [{ key, sap, old, qty }], {
+        date: new Date().toISOString().slice(0, 10),
+        source: 'Manual Verification (#' + (old || sap) + ')'
+      });
+      syncTruckBaselineToIframe(true);
+      toast(`Verified #${old || sap} = ${qty}`);
+      renderTools();
+      renderSearch();
     }
 
     function triggerSweeperPhoto(space, partNo) {
@@ -1235,6 +1491,8 @@
         postToSpace('SET_OUTDOOR', document.body.classList.contains('outdoor'));
         if (msg.payload && msg.payload.space === 'shop133') {
           postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
+        } else if (msg.payload && msg.payload.space === 'truck') {
+          syncTruckBaselineToIframe(false);
         }
       }
     });
@@ -1260,6 +1518,10 @@
       } else if (evt === 'shopQty') {
         postToSpace('APPLY_SHOP_QTY', detail);
         if (activeTab === 'search') renderSearch();
+      } else if (evt === 'truckQty') {
+        syncTruckBaselineToIframe(true);
+        if (activeTab === 'search') renderSearch();
+        if (activeTab === 'tools') renderTools();
       } else if (evt === 'remotePhoto' && detail) {
         customPhotoPreview[`${detail.space}:${detail.photoKey}`] = detail.dataUrl;
         if (activeSpace === detail.space) {
