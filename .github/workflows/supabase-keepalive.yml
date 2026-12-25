@@ -1,0 +1,20 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every Monday and Thursday at 13:00 UTC (8:00 AM EST / 9:00 AM EDT)
+    - cron: '0 13 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping vic-inventory Supabase REST API
+        run: |
+          status=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "https://wubxcwnadxaybacuscgv.supabase.co/rest/v1/vic_restock_queue?select=id&limit=1" \
+            -H "apikey: sb_publishable_oiW7SK-1t7Jmt2ZFITZXqw__PSlfRK3" \
+            -H "Authorization: Bearer sb_publishable_oiW7SK-1t7Jmt2ZFITZXqw__PSlfRK3")
+          echo "Supabase keep-alive HTTP status: $status"
+          test "$status" -eq 200
