@@ -560,7 +560,7 @@ window.showTruckLoadError = function (error) {
   <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl">
     <div class="px-2.5 py-1 flex items-center gap-2 border-r border-slate-700/80 mr-0.5">
       <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
-      <span class="text-xs sm:text-sm font-bold tracking-tight text-white">Ranger Design 3D</span>
+      <span class="text-xs sm:text-sm font-bold tracking-tight text-white">VIC Truck 3D</span>
     </div>
 
     <button data-cam="rear" class="cam-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow transition">
@@ -753,7 +753,7 @@ window.addEventListener("error", e => {
 
 const DATA = {
   "B1": {
-    title: "Drawer B1 · Ranger Design 5060-8",
+    title: "Drawer B1 · Cabinet B",
     sub: "Stepless clamps (11 sizes in 4 dividers, left to right)",
     status: "rec",
     groups: [
@@ -864,7 +864,7 @@ const DATA = {
     ]
   },
   "A1": {
-    title: "Drawer A1 · Ranger Design 5060-8",
+    title: "Drawer A1 · Cabinet A",
     sub: "Adapters, connectors and unions",
     status: "plan",
     groups: [
@@ -876,7 +876,7 @@ const DATA = {
     ]
   },
   "A2": {
-    title: "Drawer A2 · Ranger Design 5060-8",
+    title: "Drawer A2 · Cabinet A",
     sub: "Small shutoff & transfer valves",
     status: "plan",
     groups: [
@@ -887,7 +887,7 @@ const DATA = {
     ]
   },
   "A3": {
-    title: "Drawer A3 · Ranger Design 5060-8",
+    title: "Drawer A3 · Cabinet A",
     sub: "Bargun small parts, caps, nozzles, sanitizer",
     status: "plan",
     groups: [
@@ -897,7 +897,7 @@ const DATA = {
     ]
   },
   "B2": {
-    title: "Drawer B2 · Ranger Design 5060-8",
+    title: "Drawer B2 · Cabinet B",
     sub: "Hose clamps (non-stepless)",
     status: "plan",
     groups: [
@@ -907,7 +907,7 @@ const DATA = {
     ]
   },
   "B3": {
-    title: "Drawer B3 · Ranger Design 5060-8",
+    title: "Drawer B3 · Cabinet B",
     sub: "Butterfly plates and paddle arm",
     status: "plan",
     groups: [
@@ -919,13 +919,13 @@ const DATA = {
     ]
   },
   "A4": {
-    title: "Drawer A4 \u00b7 Cabinet A (Ranger 5060-8)",
+    title: "Drawer A4 · Cabinet A",
     sub: "Open drawer \u2014 bargun & CO2 regulators moved to Shelf T2",
     status: "open",
     groups: [["Status", ["Open \u2014 bargun & high-pressure CO2 regulator moved to Shelf T2"]]]
   },
   "A5": {
-    title: "Drawer A5 · Ranger Design 5060-8",
+    title: "Drawer A5 · Cabinet A",
     sub: "Water & poly BIB regulators (moved from closet)",
     status: "plan",
     groups: [
@@ -936,7 +936,7 @@ const DATA = {
     ]
   },
   "A6": {
-    title: "Drawer A6 · Ranger Design 5060-8",
+    title: "Drawer A6 · Cabinet A",
     sub: "Lancer/UF1/LEV valves & Shurflo BIB pumps (moved from closet)",
     status: "plan",
     groups: [
@@ -949,7 +949,7 @@ const DATA = {
     ]
   },
   "B4": {
-    title: "Drawer B4 · Ranger Design 5060-8",
+    title: "Drawer B4 · Cabinet B",
     sub: "BIB 2-shelf racks (moved from closet)",
     status: "plan",
     groups: [
@@ -959,7 +959,7 @@ const DATA = {
     ]
   },
   "B5": {
-    title: "Drawer B5 · Ranger Design 5060-8",
+    title: "Drawer B5 · Cabinet B",
     sub: "Cabinet legs & safety chain (moved from closet)",
     status: "plan",
     groups: [
@@ -970,7 +970,7 @@ const DATA = {
     ]
   },
   "B6": {
-    title: "Drawer B6 · Ranger Design 5060-8",
+    title: "Drawer B6 · Cabinet B",
     sub: "High-pressure hose & CO2 offset wrench (moved from closet)",
     status: "plan",
     groups: [
@@ -981,7 +981,7 @@ const DATA = {
     ]
   },
   "A7": {
-    title: "Drawer A7 · Ranger Design 5060-8",
+    title: "Drawer A7 · Cabinet A",
     sub: "Valve lever kits and air gap kit",
     status: "plan",
     groups: [
@@ -990,7 +990,7 @@ const DATA = {
     ]
   },
   "A8": {
-    title: "Drawer A8 · Ranger Design 5060-8",
+    title: "Drawer A8 · Cabinet A",
     sub: "CO2 changeover, transfer valve & backflow",
     status: "plan",
     groups: [
@@ -1082,7 +1082,7 @@ const DATA = {
 };
 
 ["B7", "B8"].forEach(id => {
-  const cab = id.startsWith("A") ? "Cabinet A (Ranger 5060-8)" : "Cabinet B (Ranger 5060-8)";
+  const cab = id.startsWith("A") ? "Cabinet A" : "Cabinet B";
   DATA[id] = {
     title: `Drawer ${id} · ${cab}`,
     sub: "Open drawer — reserved for overflow, tools & growth",
@@ -1211,38 +1211,52 @@ function createHardwoodTopTexture() {
   return tex;
 }
 
-function createBadgeTexture(text, bg, fg, accent = null) {
-  // Every label is an aged copper plate with rivets and red lettering (bg / fg arguments are ignored)
+function createBadgeTexture(text, bg = "#0b1322", fg = "#f8fafc", accent = null) {
+  // Crisp Retina anodized aluminum label plate (high contrast, zero blurry shadows)
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 64;
+  canvas.width = 512;
+  canvas.height = 128;
   const ctx = canvas.getContext("2d");
   const rr = (x, y, w, h, r) => {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
     ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
     ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   };
-  const g = ctx.createLinearGradient(0, 4, 0, 60);
-  g.addColorStop(0, "#d99a62"); g.addColorStop(0.5, "#b3692f"); g.addColorStop(1, "#8a4a1f");
-  rr(4, 4, 248, 56, 8); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = "#5a2b0f"; ctx.stroke();
-  rr(9, 9, 238, 46, 5); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(255,220,170,0.55)"; ctx.stroke();
-  [[16, 16], [240, 16], [16, 48], [240, 48]].forEach(([x, y]) => {
-    ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fillStyle = "#6b3412"; ctx.fill();
-    ctx.beginPath(); ctx.arc(x - 0.8, y - 0.8, 1.2, 0, 7); ctx.fillStyle = "#e8b184"; ctx.fill();
-  });
-  if (accent) { // status colour kept as a small gem on the plate
-    ctx.beginPath(); ctx.arc(34, 32, 8, 0, 7); ctx.fillStyle = accent; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = "#3a1a08"; ctx.stroke();
+  const fillBg = bg || "#0b1322";
+  const fillFg = fg || "#f8fafc";
+  rr(4, 4, 504, 120, 14);
+  ctx.fillStyle = fillBg;
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(226,232,240,0.45)";
+  ctx.stroke();
+
+  if (accent) {
+    // Vivid solid color status stripe on left edge
+    ctx.save();
+    rr(6, 6, 500, 116, 12);
+    ctx.clip();
+    ctx.fillStyle = accent;
+    ctx.fillRect(6, 6, 44, 116);
+    ctx.restore();
   }
-  ctx.font = 'bold 30px Georgia, "Times New Roman", serif';
+
+  let fs = 64;
+  const maxW = accent ? 410 : 464;
+  ctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+  while (fs > 28 && ctx.measureText(text).width > maxW) {
+    fs -= 2;
+    ctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const tx = accent ? 146 : 128;
-  ctx.lineWidth = 3; ctx.strokeStyle = "rgba(50,8,8,0.6)"; ctx.strokeText(text, tx, 34);
-  ctx.fillStyle = "#c4101e"; ctx.fillText(text, tx, 34);
+  ctx.fillStyle = fillFg;
+  ctx.fillText(text, accent ? 278 : 256, 66);
+
   const tex = new THREE.CanvasTexture(canvas);
-  tex.minFilter = THREE.LinearFilter;
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = 8;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   return tex;
 }
 
@@ -1332,21 +1346,22 @@ const darkLatchMat = new THREE.MeshStandardMaterial({
   metalness: 0.3
 });
 
-const gothicBaseMat = new THREE.MeshStandardMaterial({ color: 0x1b1613, map: alumTex, roughness: 0.55, metalness: 0.35 });
-const gothicFrameMat = new THREE.MeshStandardMaterial({ color: 0x100d0b, roughness: 0.6, metalness: 0.25 });
-const gothicHandleMat = new THREE.MeshStandardMaterial({ color: 0x5a4526, roughness: 0.4, metalness: 0.7 }); // dull aged bronze
-const gothicWoodMat = new THREE.MeshStandardMaterial({ map: createHardwoodTopTexture(), color: 0x5e4a3e, roughness: 0.5, metalness: 0.05 });
+const truckCol = hex => new THREE.Color(hex).convertSRGBToLinear();
+const gothicBaseMat = new THREE.MeshStandardMaterial({ color: truckCol("#4b5d73"), map: alumTex, roughness: 0.36, metalness: 0.52 });
+const gothicFrameMat = new THREE.MeshStandardMaterial({ color: truckCol("#1a2536"), roughness: 0.42, metalness: 0.45 });
+const gothicHandleMat = new THREE.MeshStandardMaterial({ color: truckCol("#dbe4ee"), roughness: 0.24, metalness: 0.86 }); // machined brushed silver aluminum
+const gothicWoodMat = new THREE.MeshStandardMaterial({ map: createHardwoodTopTexture(), color: truckCol("#cca474"), roughness: 0.42, metalness: 0.04 });
 const woodMat = new THREE.MeshStandardMaterial({
   map: createHardwoodTopTexture(),
-  roughness: 0.48,
-  metalness: 0.05
+  roughness: 0.45,
+  metalness: 0.04
 });
 
 // Single-sided interior panels (THREE.FrontSide) -> invisible from outside for 360° cutaway!
 const wallMat = new THREE.MeshStandardMaterial({
-  color: 0x2c333b, // dark stormy gray
-  roughness: 0.55,
-  metalness: 0.04,
+  color: truckCol("#c9d3df"), // clean bright commercial box-truck satin pearl-gray interior
+  roughness: 0.58,
+  metalness: 0.08,
   side: THREE.FrontSide
 });
 
@@ -1666,26 +1681,29 @@ function locSpecHTML(id) {
 // Clear 0.035m offset off front bulkhead (Z = -2.44) to guarantee zero z-fighting
 const zFront = -halfL + 0.035;
 
-// Cabinet letter plate (A / B / C) for the upper-right corner of a cabinet front
+// Cabinet letter badge (A / B / C) — high-contrast commercial color-coded plate
 function addCabLabel(group, letter, x, y, z, size) {
+  const badgeColors = { A: "#1d4ed8", B: "#d97706", C: "#059669" };
+  const bgCol = badgeColors[letter] || "#0284c7";
   const c = document.createElement("canvas");
-  c.width = c.height = 128;
+  c.width = c.height = 256;
   const g = c.getContext("2d");
-  const grad = g.createLinearGradient(0, 6, 0, 122);
-  grad.addColorStop(0, "#d99a62"); grad.addColorStop(0.5, "#b3692f"); grad.addColorStop(1, "#8a4a1f");
-  g.fillStyle = grad;
-  g.beginPath(); g.roundRect ? g.roundRect(6, 6, 116, 116, 14) : g.rect(6, 6, 116, 116); g.fill();
-  g.lineWidth = 6; g.strokeStyle = "#5a2b0f"; g.stroke();
-  [[18, 18], [110, 18], [18, 110], [110, 110]].forEach(([px, py]) => { g.beginPath(); g.arc(px, py, 5, 0, 7); g.fillStyle = "#6b3412"; g.fill(); });
-  g.font = 'bold 88px Georgia, "Times New Roman", serif'; g.textAlign = "center"; g.textBaseline = "middle";
-  g.lineWidth = 6; g.strokeStyle = "rgba(50,8,8,0.6)"; g.strokeText(letter, 64, 68);
-  g.fillStyle = "#c4101e"; g.fillText(letter, 64, 68);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  g.fillStyle = bgCol;
+  g.beginPath(); g.roundRect ? g.roundRect(10, 10, 236, 236, 36) : g.rect(10, 10, 236, 236); g.fill();
+  g.lineWidth = 10; g.strokeStyle = "rgba(255,255,255,0.85)"; g.stroke();
+  g.font = '900 156px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#ffffff";
+  g.fillText(letter, 128, 136);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
   m.position.set(x, y, z);
   group.add(m);
 }
 
-// --- A & B: Two Ranger Design 5060-8 8-Drawer Cabinets (now 0.76 m wide so A + B + C fill the front wall) ---
+// --- A & B: Two 8-Drawer Commercial Truck Cabinets (0.76 m wide so A + B + C fill the front wall) ---
 function build5060Cabinet(prefix, xCenter, zBack, cabW = 0.76) {
   const cabH = 0.96; // ~37.8"
   const cabD = 0.46; // ~18.1"
@@ -1699,15 +1717,16 @@ function build5060Cabinet(prefix, xCenter, zBack, cabW = 0.76) {
   group.add(shell);
   registerCabinet(prefix, group, shell, cabW, cabH, cabD);
 
-  // RANGER badge on top header rail
-  const rangerTex = createBadgeTexture("RANGER", "#0f172a", "#ffffff");
-  const rangerBadge = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.16, 0.038),
-    new THREE.MeshBasicMaterial({ map: rangerTex })
+  // Clean Cabinet Header Plate on top rail (no brand logo)
+  const cabAccent = prefix === "A" ? "#2563eb" : "#f59e0b";
+  const cabHdrTex = createBadgeTexture(`CABINET ${prefix}`, "#0b1322", "#ffffff", cabAccent);
+  const cabHdrMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.24, 0.044),
+    new THREE.MeshBasicMaterial({ map: cabHdrTex, toneMapped: false })
   );
-  rangerBadge.position.set(0, cabH - 0.032, cabD / 2 + 0.022);
-  group.add(rangerBadge);
-  addCabLabel(group, prefix, cabW / 2 - 0.05, cabH - 0.034, cabD / 2 + 0.026, 0.055);
+  cabHdrMesh.position.set(-0.02, cabH - 0.032, cabD / 2 + 0.022);
+  group.add(cabHdrMesh);
+  addCabLabel(group, prefix, cabW / 2 - 0.052, cabH - 0.032, cabD / 2 + 0.026, 0.058);
 
   // 8 Drawers (top 3 shallow, middle 3 medium, bottom 2 deep)
   const heights = [0.076, 0.076, 0.076, 0.102, 0.102, 0.102, 0.122, 0.140];
@@ -1721,10 +1740,10 @@ function build5060Cabinet(prefix, xCenter, zBack, cabW = 0.76) {
     group.add(dg);
 
     const dMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1613,
+      color: truckCol(st === "rec" ? "#43556d" : st === "plan" ? "#3b4c63" : "#2f3d50"),
       map: alumTex,
-      roughness: 0.32,
-      metalness: 0.72
+      roughness: 0.30,
+      metalness: 0.56
     });
 
     const drawerFace = new THREE.Mesh(new THREE.BoxGeometry(cabW - 0.044, dh - 0.008, 0.024), dMat);
@@ -1732,19 +1751,19 @@ function build5060Cabinet(prefix, xCenter, zBack, cabW = 0.76) {
     drawerFace.castShadow = true;
     dg.add(drawerFace);
 
-    // Full-width recessed aluminum handle bar
+    // Full-width machined aluminum handle bar
     const handle = new THREE.Mesh(new THREE.BoxGeometry(cabW * 0.44, 0.013, 0.014), gothicHandleMat);
-    handle.position.set(0, curY + dh * 0.15, cabD / 2 + 0.032);
+    handle.position.set(0.03, curY + dh * 0.14, cabD / 2 + 0.032);
     dg.add(handle);
 
-    // Drawer ID tag (A1-A8 / B1-B8)
-    const accent = st === "rec" ? "#f59e0b" : st === "plan" ? "#38bdf8" : null;
-    const tagTex = createBadgeTexture(id, "#1e293b", "#f8fafc", accent);
+    // High-contrast Retina Drawer ID tag (A1-A8 / B1-B8)
+    const accent = st === "rec" ? "#f59e0b" : st === "plan" ? "#0ea5e9" : "#64748b";
+    const tagTex = createBadgeTexture(id, "#0b1322", "#ffffff", accent);
     const tagMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.078, 0.020),
-      new THREE.MeshBasicMaterial({ map: tagTex })
+      new THREE.PlaneGeometry(0.112, 0.030),
+      new THREE.MeshBasicMaterial({ map: tagTex, toneMapped: false })
     );
-    tagMesh.position.set(-cabW / 2 + 0.072, curY, cabD / 2 + 0.029);
+    tagMesh.position.set(-cabW / 2 + 0.090, curY, cabD / 2 + 0.029);
     dg.add(tagMesh);
 
     registerInteractive(id, drawerFace);
@@ -1824,15 +1843,15 @@ function buildWorkbenchCabinetC(xCenter, zBack) {
   group.add(innerBox);
   registerCabinet("C", group, innerBox, wbW, wbH, wbD);
 
-  // RANGER badge on top rail under bench top
-  const rangerTex = createBadgeTexture("RANGER", "#0f172a", "#ffffff");
-  const rangerBadge = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.15, 0.034),
-    new THREE.MeshBasicMaterial({ map: rangerTex })
+  // Clean Workbench C header under bench top (no brand logo)
+  const benchHdrTex = createBadgeTexture("WORKBENCH C", "#0b1322", "#ffffff", "#10b981");
+  const benchHdrMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.26, 0.038),
+    new THREE.MeshBasicMaterial({ map: benchHdrTex, toneMapped: false })
   );
-  rangerBadge.position.set(0, wbH - 0.056, wbD / 2 + 0.012);
-  group.add(rangerBadge);
-  addCabLabel(group, "C", wbW / 2 - 0.045, wbH - 0.058, wbD / 2 + 0.016, 0.040);
+  benchHdrMesh.position.set(-0.02, wbH - 0.056, wbD / 2 + 0.012);
+  group.add(benchHdrMesh);
+  addCabLabel(group, "C", wbW / 2 - 0.048, wbH - 0.056, wbD / 2 + 0.016, 0.046);
 
   // 8 Small-Parts Drawers (C1 top to C8 bottom)
   const dh = (wbH - 0.15) / 8;
@@ -1844,10 +1863,10 @@ function buildWorkbenchCabinetC(xCenter, zBack) {
     group.add(dg);
 
     const dMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1613,
+      color: truckCol("#3b4c63"),
       map: alumTex,
-      roughness: 0.32,
-      metalness: 0.72
+      roughness: 0.30,
+      metalness: 0.56
     });
     const drawerFace = new THREE.Mesh(new THREE.BoxGeometry(wbW - 0.084, dh - 0.007, 0.022), dMat);
     drawerFace.position.set(0, curY, wbD / 2 - 0.004);
@@ -1855,15 +1874,15 @@ function buildWorkbenchCabinetC(xCenter, zBack) {
     dg.add(drawerFace);
 
     const handle = new THREE.Mesh(new THREE.BoxGeometry(wbW * 0.36, 0.011, 0.013), gothicHandleMat);
-    handle.position.set(0, curY + dh * 0.12, wbD / 2 + 0.014);
+    handle.position.set(0.03, curY + dh * 0.12, wbD / 2 + 0.014);
     dg.add(handle);
 
-    const tagTex = createBadgeTexture(id, "#1e293b", "#f8fafc", "#38bdf8");
+    const tagTex = createBadgeTexture(id, "#0b1322", "#ffffff", "#0ea5e9");
     const tagMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.075, 0.018),
-      new THREE.MeshBasicMaterial({ map: tagTex })
+      new THREE.PlaneGeometry(0.102, 0.025),
+      new THREE.MeshBasicMaterial({ map: tagTex, toneMapped: false })
     );
-    tagMesh.position.set(-wbW / 2 + 0.088, curY, wbD / 2 + 0.010);
+    tagMesh.position.set(-wbW / 2 + 0.105, curY, wbD / 2 + 0.010);
     dg.add(tagMesh);
 
     registerInteractive(id, drawerFace);
@@ -1895,14 +1914,14 @@ function buildOverheadShelfTrays(zBack) {
   });
 
   [
-    { id: "T2", y: 1.24 },
-    { id: "T1", y: 1.62 }
+    { id: "T2", y: 1.24, label: "OVERHEAD TRAY T2" },
+    { id: "T1", y: 1.62, label: "OVERHEAD TRAY T1" }
   ].forEach(s => {
     const trayMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1613,
+      color: truckCol("#334459"),
       map: alumTex,
-      roughness: 0.35,
-      metalness: 0.78
+      roughness: 0.32,
+      metalness: 0.60
     });
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(shelfW, 0.024, shelfD), trayMat);
@@ -1917,22 +1936,22 @@ function buildOverheadShelfTrays(zBack) {
     lip.castShadow = true;
     group.add(lip);
 
-    // RANGER badge on left side of lip
-    const rangerTex = createBadgeTexture("RANGER", "#0f172a", "#ffffff");
-    const rangerMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.17, 0.038),
-      new THREE.MeshBasicMaterial({ map: rangerTex })
+    // Clean Overhead Tray plate on left side of lip (no brand logo)
+    const trayLblTex = createBadgeTexture(s.label, "#0b1322", "#ffffff", "#8b5cf6");
+    const trayLblMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.32, 0.052),
+      new THREE.MeshBasicMaterial({ map: trayLblTex, toneMapped: false })
     );
-    rangerMesh.position.set(-shelfW / 2 + 0.16, s.y + 0.034, shelfD / 2 + 0.027);
-    group.add(rangerMesh);
+    trayLblMesh.position.set(-shelfW / 2 + 0.22, s.y + 0.034, shelfD / 2 + 0.027);
+    group.add(trayLblMesh);
 
     // Shelf ID badge (T1 / T2) on right side of lip
-    const idTex = createBadgeTexture(s.id, "#1e293b", "#f8fafc", "#a78bfa");
+    const idTex = createBadgeTexture(s.id, "#0b1322", "#ffffff", "#8b5cf6");
     const idMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.095, 0.034),
-      new THREE.MeshBasicMaterial({ map: idTex })
+      new THREE.PlaneGeometry(0.135, 0.048),
+      new THREE.MeshBasicMaterial({ map: idTex, toneMapped: false })
     );
-    idMesh.position.set(shelfW / 2 - 0.12, s.y + 0.034, shelfD / 2 + 0.027);
+    idMesh.position.set(shelfW / 2 - 0.13, s.y + 0.034, shelfD / 2 + 0.027);
     group.add(idMesh);
 
     registerInteractive(s.id, lip);
@@ -1986,20 +2005,20 @@ function buildDriverSideCloset() {
     { id: "CL3", y: 0.16 }
   ].forEach(sh => {
     const sMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1613,
+      color: truckCol("#42546b"),
       map: alumTex,
-      roughness: 0.35,
-      metalness: 0.75
+      roughness: 0.34,
+      metalness: 0.56
     });
     const shelfMesh = new THREE.Mesh(new THREE.BoxGeometry(cDepth - 0.045, 0.028, cWidth - 0.056), sMat);
     shelfMesh.position.set(0, sh.y, 0);
     shelfMesh.receiveShadow = true;
     closetGroup.add(shelfMesh);
 
-    const tagTex = createBadgeTexture(sh.id, "#1e293b", "#f8fafc", "#a78bfa");
-    const tagMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.10, 0.030), new THREE.MeshBasicMaterial({ map: tagTex }));
+    const tagTex = createBadgeTexture(sh.id, "#0b1322", "#ffffff", "#8b5cf6");
+    const tagMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.145, 0.042), new THREE.MeshBasicMaterial({ map: tagTex, toneMapped: false }));
     tagMesh.rotation.y = Math.PI / 2;
-    tagMesh.position.set(cDepth / 2 - 0.018, sh.y + 0.022, 0);
+    tagMesh.position.set(cDepth / 2 - 0.018, sh.y + 0.026, 0);
     closetGroup.add(tagMesh);
 
     registerInteractive(sh.id, shelfMesh);
@@ -2021,11 +2040,11 @@ function buildDriverSideCloset() {
   leftLatch.position.set(0.014, 0, doorW - 0.042);
   leftDoorPivot.add(leftLatch);
 
-  const rTex = createBadgeTexture("RANGER", "#0f172a", "#ffffff");
-  const rBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.036), new THREE.MeshBasicMaterial({ map: rTex }));
-  rBadge.rotation.y = Math.PI / 2;
-  rBadge.position.set(0.015, doorH / 2 - 0.13, 0.13);
-  leftDoorPivot.add(rBadge);
+  const clTex = createBadgeTexture("TUBING CLOSET", "#0b1322", "#ffffff", "#8b5cf6");
+  const clBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.056), new THREE.MeshBasicMaterial({ map: clTex, toneMapped: false }));
+  clBadge.rotation.y = Math.PI / 2;
+  clBadge.position.set(0.015, doorH / 2 - 0.14, doorW * 0.5);
+  leftDoorPivot.add(clBadge);
 
   closetGroup.add(leftDoorPivot);
 
@@ -2255,7 +2274,7 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
     function enforceCleanShelves() {
       if (typeof DATA === "undefined") return;
       DATA["A4"] = {
-        title: "Drawer A4 \u00b7 Cabinet A (Ranger 5060-8)",
+        title: "Drawer A4 · Cabinet A",
         sub: "Open drawer \u2014 bargun & CO2 regulators moved to Shelf T2",
         status: "open",
         groups: [["Status", ["Open \u2014 bargun & high-pressure CO2 regulator moved to Shelf T2"]]]
@@ -2570,7 +2589,7 @@ window.V10_THREE_ID_MAP = {"15653":{"mat1500":"150032503","id3500":"3519453"},"1
             <p>${esc(sheetSub)}</p>
           </div>
           <div style="text-align:right;font-size:11px;color:#475569;">
-            <div style="font-weight:800;color:#0f172a;">Isuzu NRR &middot; Ranger Design</div>
+            <div style="font-weight:800;color:#0f172a;">Isuzu NRR &middot; Service Truck</div>
             <div>${totalParts} item${totalParts === 1 ? "" : "s"} &middot; ${totalUnits.toLocaleString()} units &middot; ${esc(nowStr)}</div>
           </div>
         </div>
@@ -4333,7 +4352,7 @@ const nowISO=()=>new Date().toISOString();
 const setMeta=(key,value)=>{meta[key]=value;return put('meta',{key,value})};
 
 /* ---------- locations, compartments ---------- */
-const GROUP_LABEL={A:'Cabinet A · Ranger Design 5060-8',B:'Cabinet B · Ranger Design 5060-8',C:'Cabinet C · Under-workbench drawers',T:'Overhead shelf trays',CL:'Driver-side closet shelves',O:'Other locations'};
+const GROUP_LABEL={A:'Cabinet A · 8-Drawer Unit',B:'Cabinet B · 8-Drawer Unit',C:'Cabinet C · Under-workbench drawers',T:'Overhead shelf trays',CL:'Driver-side closet shelves',O:'Other locations'};
 function locGroup(id){const m=/^(CL|[ABCT])\d+$/.exec(id||'');return m?m[1]:'O'}
 function locOrder(id){const o={A:0,B:1,C:2,T:3,CL:4,O:5},m=/^(CL|[ABCT])(\d+)$/.exec(id||'');return m?o[m[1]]*100+Number(m[2]):500}
 function locationsList(){
