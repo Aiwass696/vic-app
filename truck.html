@@ -1621,12 +1621,13 @@ function zoomToDrawer(id) {
   const frontZ = c.group.position.z + c.d / 2;
   const isCabA = d.cab === "A";
   const isCabC = d.cab === "C";
-  const tx = isCabA ? c.group.position.x + 0.12 : c.group.position.x;
+  const tx = c.group.position.x;
   const ty = 0.5 * d.y + 0.28 * c.h;
-  const radius = isCabA ? 2.35 : (isCabC ? 2.25 : 2.15);
-  const phi = isCabA ? Math.PI * 0.41 : Math.PI * 0.40;
-  const theta = isCabA ? 0.48 : (isCabC ? -0.15 : 0);
-  setCamZoom(tx, ty, frontZ + DRAWER_SLIDE * 0.4, radius, phi, theta);
+  const radius = Math.min(camState.sphericalGoal.radius, 2.65);
+  const clampedRadius = Math.max(1.85, radius);
+  const phi = Math.PI * 0.43;
+  const theta = isCabA ? 0.14 : (isCabC ? -0.14 : 0);
+  setCamZoom(tx, ty, frontZ + DRAWER_SLIDE * 0.35, clampedRadius, phi, theta);
 }
 function zoomToCabinet(letter) {
   const c = cabinets[letter];
@@ -1634,10 +1635,10 @@ function zoomToCabinet(letter) {
   closeDrawers();
   const isCabA = letter === "A";
   const isCabC = letter === "C";
-  const tx = isCabA ? c.group.position.x + 0.12 : c.group.position.x;
-  const radius = isCabA ? 2.45 : 2.35;
+  const tx = c.group.position.x;
+  const radius = 2.65;
   const phi = Math.PI * 0.45;
-  const theta = isCabA ? 0.46 : (isCabC ? -0.12 : 0);
+  const theta = isCabA ? 0.14 : (isCabC ? -0.14 : 0);
   setCamZoom(tx, c.h * 0.52, c.group.position.z + c.d / 2 + 0.05, radius, phi, theta);
 }
 // Single entry point used by taps, search, the catalog and the organizer
@@ -1950,8 +1951,8 @@ function buildDriverSideCloset() {
   const cWidth = 0.96;  // ~37.8" wide along Z
   const cDepth = 0.46;  // ~18.1" deep from left wall
   const cHeight = 1.66; // ~65.3" tall
-  // Positioned ~3 ft (0.91m) back from the front bulkhead (zFront = -2.405 -> front edge of closet at -1.49 -> center at -1.01)
-  const zCenter = -0.25;
+  // Positioned further back toward the rear doors (zCenter = +0.55) so there is generous breathing room from Cabinets A/B/C
+  const zCenter = 0.55;
 
   const closetGroup = new THREE.Group();
   closetGroup.position.set(-halfW + cDepth / 2 + 0.04, 0, zCenter);
@@ -2121,7 +2122,7 @@ buildDriverSideCloset();
     studioLightGroup.add(frontFill);
 
     const closetFill = new THREE.PointLight(0xfef3c7, 0.50, 4.2, 1.5);
-    closetFill.position.set(0.25, 1.55, -0.25);
+    closetFill.position.set(0.25, 1.55, 0.55);
     studioLightGroup.add(closetFill);
 
     scene.add(studioLightGroup);
@@ -2855,8 +2856,8 @@ function hangFramedPicture(uri, z) {
   boxGroup.add(m);
   wallSets.L.push(m); // hides with the wall when viewed from outside
 }
-hangFramedPicture(FRAME_RED, -1.34); // centered between cabinet A and the closet
-hangFramedPicture(FRAME_BLUE, 1.05); // further toward the rear, past the closet
+hangFramedPicture(FRAME_RED, -0.94); // centered between cabinet A and the closet
+hangFramedPicture(FRAME_BLUE, 1.74); // further toward the rear, past the closet
 
 // Front Bulkhead Clickable Forms & Tags (mounted above Workbench C, below Shelf T2)
 const BULKHEAD_FORMS = {
@@ -3280,10 +3281,10 @@ function openBulkheadFormModal(id) {
 }
 
 // Closet View: camera outside the curb side looking at the driver-side closet (doors open automatically)
-CAMERA_PRESETS.closet = { target: new THREE.Vector3(-0.85, 0.85, -0.25), radius: 3.3, phi: Math.PI * 0.44, theta: Math.PI / 2 };
+CAMERA_PRESETS.closet = { target: new THREE.Vector3(-0.85, 0.85, 0.55), radius: 3.3, phi: Math.PI * 0.44, theta: Math.PI / 2 };
 
 // Walk Closet Wall: stand inside the truck facing the closet; dragging left/right steps sideways along the wall.
-CAMERA_PRESETS.walk = { target: new THREE.Vector3(-0.9, 0.85, -0.25), radius: 2.0, phi: Math.PI * 0.5, theta: Math.PI / 2 };
+CAMERA_PRESETS.walk = { target: new THREE.Vector3(-0.9, 0.85, 0.55), radius: 2.0, phi: Math.PI * 0.5, theta: Math.PI / 2 };
 let walkMode = false;
 let strafeDrag = false; // decided when a drag starts, so the drag never changes behavior midway
 // True when the camera is on the curb side looking straight at the closet wall
@@ -3532,16 +3533,6 @@ function computeTruckHeatMap() {
   });
 }
 
-// Pulsing 3D Halo Beacon around currently located / selected drawer or shelf
-const focusBeacon = new THREE.Mesh(
-  new THREE.RingGeometry(0.14, 0.19, 32),
-  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthTest: false })
-);
-focusBeacon.visible = false;
-focusBeacon.renderOrder = 25;
-scene.add(focusBeacon);
-const _beaconPos = new THREE.Vector3();
-
 function updateHighlights(timeSec) {
   const pulse = 0.5 + 0.5 * Math.sin(timeSec * 6);
   Object.keys(locMap).forEach(id => {
@@ -3549,7 +3540,7 @@ function updateHighlights(timeSec) {
     const mat = item.mesh.material;
     if (id === selectedId) {
       mat.emissive.setHex(0x0284c7);
-      mat.emissiveIntensity = 0.58 + 0.32 * pulse;
+      mat.emissiveIntensity = 0.65;
     } else if (id === hoveredId) {
       mat.emissive.setHex(0xd97706);
       mat.emissiveIntensity = 0.55;
@@ -3564,17 +3555,6 @@ function updateHighlights(timeSec) {
       mat.emissiveIntensity = 0;
     }
   });
-  if (selectedId && locMap[selectedId] && locMap[selectedId].mesh) {
-    locMap[selectedId].mesh.getWorldPosition(_beaconPos);
-    focusBeacon.position.copy(_beaconPos);
-    focusBeacon.position.z += 0.06;
-    focusBeacon.lookAt(camera.position);
-    focusBeacon.scale.setScalar(0.92 + 0.18 * pulse);
-    focusBeacon.material.opacity = 0.45 + 0.45 * pulse;
-    focusBeacon.visible = true;
-  } else {
-    focusBeacon.visible = false;
-  }
 }
 
 function openInspector(id) {

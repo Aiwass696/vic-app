@@ -56,6 +56,16 @@ body.studio-pro #res div:hover,body.studio-pro #res div.act{background:#1e3a5f}
 #top button.heat-on{background:#059669;border-color:#047857;color:#fff;font-weight:700}
 #top button.pick-on{background:#dc2626;border-color:#b91c1c;color:#fff;font-weight:700}
 #top button.xray-on{background:#0284c7;border-color:#0369a1;color:#fff;font-weight:700}
+#top button.walk-on{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
+body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
+#walkHud{position:fixed;left:12px;bottom:46px;display:none;flex-direction:column;gap:8px;z-index:11;background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid #38bdf8;border-radius:16px;padding:10px;backdrop-filter:blur(10px);box-shadow:0 12px 34px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:none}
+#walkHud .wh-aisles{display:flex;gap:5px;flex-wrap:wrap}
+#walkHud .wh-aisles button{padding:4px 8px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e2e8f0}
+#walkHud .wh-aisles button:hover{background:#0284c7;border-color:#38bdf8;color:#fff}
+#walkHud .wh-pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:5px;justify-content:center}
+#walkHud .wh-pad button{padding:0;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none}
+#walkHud .wh-pad button:active,#walkHud .wh-pad button.held{background:#0284c7;border-color:#7dd3fc}
+#walkHud .wh-tip{font-size:11px;color:#94a3b8;text-align:center}
 #heatLeg{position:fixed;left:10px;bottom:44px;display:none;z-index:7;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:7px 12px;font-size:12px;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #heatLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
 #pickHud{position:fixed;right:12px;top:calc(var(--top-h,56px) + 10px);width:min(92vw,340px);max-height:calc(100vh - var(--top-h,56px) - 70px);display:none;flex-direction:column;z-index:12;background:rgba(15,23,42,.96);color:#f8fafc;border:1px solid #f59e0b;border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(10px)}
@@ -71,7 +81,7 @@ body.studio-pro #res div:hover,body.studio-pro #res div.act{background:#1e3a5f}
 @media (max-width:720px){#top{gap:6px;padding:6px 8px}#top h1{font-size:15px}#top input{width:170px;font-size:13px;padding:5px 8px}#top button{padding:5px 8px;font-size:12px}#res{left:10px;right:10px;width:auto}#leg{width:175px;font-size:12px}#help{font-size:11px;padding:4px 10px;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style></head><body class="studio-pro">
 <div id="top"><h1>Shop 133 Inventory</h1><input id="q" placeholder="Scan or type part #, description…" autocomplete="off" autofocus><button id="bScan" style="background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700">📷 Scan</button>
-<button id="bOver">Overview</button><button id="bAisle">Walk in</button><button id="bRow1">Front Row</button><button id="bRow2">Back Row</button><button id="bCorner">Corner</button><button id="bTop">Top view</button>
+<button id="bOver">Overview</button><button id="bAisle">🚶 Walk Aisles</button><button id="bRow1">Front Row</button><button id="bRow2">Back Row</button><button id="bCorner">Corner</button><button id="bTop">Top view</button>
 <button id="bStudio" class="pro-on" title="Toggle Studio 3D PBR lighting">✨ Studio 3D: Pro</button>
 <button id="bHeat" title="Color-code bins by live stock level">🔥 Heat Map</button>
 <button id="bPick" title="Highlight bins needed for Truck restock">📋 Pick-List</button>
@@ -80,6 +90,24 @@ body.studio-pro #res div:hover,body.studio-pro #res div.act{background:#1e3a5f}
 <button id="bBack" title="Save my photos to a backup file">💾 Backup</button><button id="bRest" title="Restore photos from a backup file">⬆ Restore</button><input type="file" id="pf" accept="image/*" hidden><input type="file" id="rf" accept=".json,application/json" hidden><small id="stat"></small></div>
 <div id="res"></div><div id="leg"></div>
 <div id="heatLeg"><b>🔥 Stock Heat Map:</b><span><i style="background:#10b981"></i>Stocked (3+)</span><span><i style="background:#f59e0b"></i>Low (1–2)</span><span><i style="background:#ef4444"></i>Out / Restock</span></div>
+<div id="walkHud">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px"><b>🚶 Store Walk Mode</b><button id="whExit" type="button" style="padding:3px 8px;font-size:11px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#cbd5e1">Exit</button></div>
+  <div class="wh-aisles">
+    <button type="button" data-aisle="1">Aisle 1</button>
+    <button type="button" data-aisle="2">Aisle 2</button>
+    <button type="button" data-aisle="3">Aisle 3</button>
+    <button type="button" data-aisle="4">Aisle 4</button>
+  </div>
+  <div class="wh-pad">
+    <button type="button" data-move="tl" title="Turn Left">↺</button>
+    <button type="button" data-move="fwd" title="Walk Forward">▲</button>
+    <button type="button" data-move="tr" title="Turn Right">↻</button>
+    <button type="button" data-move="left" title="Sidestep Left">◀</button>
+    <button type="button" data-move="back" title="Walk Back">▼</button>
+    <button type="button" data-move="right" title="Sidestep Right">▶</button>
+  </div>
+  <div class="wh-tip">Drag to look around · WASD / Pad / Scroll to walk</div>
+</div>
 <div id="pickHud"><div class="ph-hd"><b id="pickTitle">📋 Restock Pick-List</b><button id="pickClose" type="button">✕</button></div><div class="ph-body" id="pickBody"></div></div>
 <div id="help">Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog</div>
 <div id="tip" class="card"></div><div id="foc"></div>
@@ -208,13 +236,67 @@ units.forEach((u,k)=>{const g=new THREE.Group();g.position.set((k%6-2.5)*(W+.45)
 const hl=new THREE.Mesh(new THREE.BoxGeometry(.58,.38,.68),new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.45}));hl.visible=false;S.add(hl);
 const sl=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.7),new THREE.MeshBasicMaterial({color:0x00d26a,transparent:true,opacity:.5}));sl.visible=false;S.add(sl);
 const pickBeaconGroup=new THREE.Group();S.add(pickBeaconGroup);
-// ---------- camera
+// ---------- camera (Orbit Mode + True First-Person Store Walk Mode)
 let th=0,ph_=1.05,dist=21,tgt=new THREE.Vector3(0,1.3,4.4),goal=null;
-function place(){cam.position.set(tgt.x+dist*Math.sin(ph_)*Math.sin(th),tgt.y+dist*Math.cos(ph_),tgt.z+dist*Math.sin(ph_)*Math.cos(th));cam.lookAt(tgt)}
-function fly(t,d,a,b){goal={t:t.clone(),d,a,b}}
+let fpMode=false,fpPos=new THREE.Vector3(-11.8,1.62,2.2),fpYaw=-Math.PI/2+0.18,fpPitch=-0.04,fpGoal=null;
+const padHeld={fwd:false,back:false,left:false,right:false,tl:false,tr:false};
+const walkHud=document.getElementById('walkHud');
+const bAisleBtn=document.getElementById('bAisle');
+const helpEl=document.getElementById('help');
+
+function clampWalkPos(){
+  fpPos.x=Math.max(-15.8,Math.min(15.8,fpPos.x));
+  fpPos.z=Math.max(-0.5,Math.min(17.2,fpPos.z));
+  fpPos.y=1.62;
+}
+function enterWalkMode(x,z,yaw,pitch){
+  fpMode=true;goal=null;
+  if(x!==undefined)fpPos.set(x,1.62,z);
+  if(yaw!==undefined)fpYaw=yaw;
+  if(pitch!==undefined)fpPitch=pitch;
+  clampWalkPos();
+  fpGoal=null;
+  bAisleBtn.classList.add('walk-on');
+  bAisleBtn.textContent='🚶 Walking (Exit)';
+  walkHud.style.display='flex';
+  if(helpEl)helpEl.textContent='Walk Mode: Drag to look around like in a store · WASD / Arrows / Scroll / Pad to walk · Tap any bin to inspect';
+}
+function exitWalkMode(){
+  if(!fpMode)return;
+  fpMode=false;fpGoal=null;
+  Object.keys(padHeld).forEach(k=>padHeld[k]=false);
+  bAisleBtn.classList.remove('walk-on');
+  bAisleBtn.textContent='🚶 Walk Aisles';
+  walkHud.style.display='none';
+  if(helpEl)helpEl.textContent='Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog';
+}
+function jumpToAisle(n){
+  const zMap={1:2.2,2:6.6,3:11.0,4:15.3};
+  const z=zMap[n]||2.2;
+  if(!fpMode)enterWalkMode(-11.8,z,-Math.PI/2+0.16,-0.03);
+  else fpGoal={pos:new THREE.Vector3(-11.8,1.62,z),yaw:-Math.PI/2+0.16,pitch:-0.03};
+}
+function place(){
+  if(fpMode){
+    cam.position.copy(fpPos);
+    const fx=-Math.sin(fpYaw)*Math.cos(fpPitch),fy=Math.sin(fpPitch),fz=-Math.cos(fpYaw)*Math.cos(fpPitch);
+    cam.lookAt(fpPos.x+fx,fpPos.y+fy,fpPos.z+fz);
+    return;
+  }
+  cam.position.set(tgt.x+dist*Math.sin(ph_)*Math.sin(th),tgt.y+dist*Math.cos(ph_),tgt.z+dist*Math.sin(ph_)*Math.cos(th));cam.lookAt(tgt)
+}
+function fly(t,d,a,b){exitWalkMode();goal={t:t.clone(),d,a,b}}
 function overview(){fly(new THREE.Vector3(0,1.3,4.4),21,0,1.05)}
-function aisle(){fly(new THREE.Vector3(0,1.2,.4),5.5,0,1.4)}
+function aisle(){if(fpMode){overview()}else{enterWalkMode(-11.8,2.2,-Math.PI/2+0.18,-0.04)}}
 document.getElementById('bOver').onclick=overview;document.getElementById('bAisle').onclick=aisle;
+document.getElementById('whExit').onclick=overview;
+walkHud.querySelectorAll('[data-aisle]').forEach(b=>b.onclick=()=>jumpToAisle(Number(b.dataset.aisle)));
+walkHud.querySelectorAll('[data-move]').forEach(b=>{
+  const k=b.dataset.move;
+  const on=e=>{e.preventDefault();fpGoal=null;padHeld[k]=true;b.classList.add('held')};
+  const off=()=>{padHeld[k]=false;b.classList.remove('held')};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+});
 function corner(){fly(new THREE.Vector3(0,1.3,4.4),19,.85,.9)}function topview(){fly(new THREE.Vector3(0,0,4.4),26,0,.15)}
 function frontRow(){fly(new THREE.Vector3(0,1.25,0.4),12.5,0,1.22)}
 function backRow(){fly(new THREE.Vector3(0,1.25,8.8),12.5,0,1.22)}
@@ -222,16 +304,26 @@ document.getElementById('bCorner').onclick=corner;document.getElementById('bTop'
 document.getElementById('bRow1').onclick=frontRow;document.getElementById('bRow2').onclick=backRow;
 const el=R.domElement;let drag=null,moved=0;
 el.oncontextmenu=e=>e.preventDefault();
-el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.button==2||e.shiftKey};moved=0;goal=null;try{el.setPointerCapture(e.pointerId)}catch(_){}};
-el.onpointerup=e=>{if(drag&&moved<5&&!drag.pan){const p=pick(e);if(p)select(p)}drag=null};
+el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.button==2||e.shiftKey};moved=0;goal=null;fpGoal=null;try{el.setPointerCapture(e.pointerId)}catch(_){}};
+el.onpointerup=e=>{if(drag&&moved<5&&!drag.pan){const p=pick(e);if(p)select(p,false)}drag=null};
 el.onpointercancel=()=>{drag=null};
 el.onpointerleave=()=>{drag=null;hover(null,{clientX:0,clientY:0})};
-window.addEventListener('blur',()=>{drag=null});
+window.addEventListener('blur',()=>{drag=null;Object.keys(padHeld).forEach(k=>padHeld[k]=false)});
 el.onpointermove=e=>{if(drag&&e.pointerType==='mouse'&&e.buttons===0){drag=null}if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(fpMode){
+    if(drag.pan){
+      const rx=Math.cos(fpYaw),rz=-Math.sin(fpYaw);
+      fpPos.x-=dx*rx*.009;fpPos.z-=dx*rz*.009;clampWalkPos();
+    }else{
+      fpYaw+=dx*.0042;
+      fpPitch=Math.max(-1.05,Math.min(1.05,fpPitch+dy*.0036));
+    }
+    hover(null,e);return;
+  }
   if(drag.pan){const k=dist*.0017;tgt.x+=-dx*Math.cos(th)*k-dy*Math.sin(th)*k;tgt.z+=dx*Math.sin(th)*k-dy*Math.cos(th)*k}else{th-=dx*.005;ph_=Math.max(.15,Math.min(1.52,ph_-dy*.005))}hover(null,e);return}
  hover(pick(e),e)};
 el.addEventListener('mousemove',e=>{if(!drag)hover(pick(e),e)});
-el.onwheel=e=>{e.preventDefault();dist=Math.max(1.6,Math.min(40,dist*(1+e.deltaY*.001)));goal=null};
+el.onwheel=e=>{e.preventDefault();if(fpMode){fpGoal=null;const step=-Math.sign(e.deltaY)*Math.min(.75,Math.abs(e.deltaY)*.0045+.18);fpPos.x+=-Math.sin(fpYaw)*step;fpPos.z+=-Math.cos(fpYaw)*step;clampWalkPos();return}dist=Math.max(1.6,Math.min(40,dist*(1+e.deltaY*.001)));goal=null};
 el.ondblclick=e=>{const p=pick(e);if(p)openCat(p.unit,p)};
 const keys={};onkeydown=e=>{if(e.target.tagName=='INPUT')return;if(cat.style.display=='block'){if(e.key=='Escape')closeCat();return}if(/^[0-9]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey){q.focus();return}if(e.key=='/'){e.preventDefault();q.focus();return}keys[e.key.toLowerCase()]=1;if(e.key=='Escape')closeCat()};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const syncCanvasSize=()=>{const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight;if(w&&h){R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}};onresize=syncCanvasSize;setTimeout(syncCanvasSize,120);
@@ -241,7 +333,16 @@ function pick(e){const rcBox=el.getBoundingClientRect();if(!rcBox.width||!rcBox.
 const tip=document.getElementById('tip');let hp=null;
 function hover(p,e){if(p!==hp){hp=p;tip.innerHTML='';if(p){tip.appendChild(card(p,1.45));hl.position.copy(p.body.getWorldPosition(new THREE.Vector3()));hl.visible=true;tip.style.display='block'}else{hl.visible=false;tip.style.display='none'}el.style.cursor=p?'pointer':'default'}
  if(p){const w=320,h2=tip.offsetHeight||360;tip.style.left=Math.max(8,Math.min(e.clientX+18,innerWidth-w-8))+'px';tip.style.top=Math.max(54,Math.min(e.clientY+12,innerHeight-h2-8))+'px'}}
-function select(p){sl.position.copy(p.body.getWorldPosition(new THREE.Vector3()));sl.visible=true;fly(new THREE.Vector3(p.pos.x,p.pos.y,p.pos.z-.3),7.5,0,1.22);
+function select(p,walkToIt){sl.position.copy(p.body.getWorldPosition(new THREE.Vector3()));sl.visible=true;
+ if(fpMode){
+  if(walkToIt){
+   const standZ=Math.min(17.1,p.pos.z+2.0);
+   const dy=p.pos.y-1.62;
+   fpGoal={pos:new THREE.Vector3(p.pos.x,1.62,standZ),yaw:0,pitch:Math.max(-.8,Math.min(.6,Math.atan2(dy,2.0)))};
+  }
+ }else{
+  fly(new THREE.Vector3(p.pos.x,p.pos.y,p.pos.z-.3),7.5,0,1.22);
+ }
  const pb=document.getElementById('pinb');pb.innerHTML='';pinP=p;pb.appendChild(card(p,1.45,true));document.getElementById('pin').style.display='block'}
 document.getElementById('pinx').onclick=()=>{document.getElementById('pin').style.display='none';sl.visible=false};
 // ---------- category focus + Heat Map + Pick-List material controller
@@ -289,7 +390,7 @@ cats.forEach(c=>{const d=document.createElement('div');d._c=c;d.innerHTML='<i st
 const q=document.getElementById('q'),res=document.getElementById('res');let ri=0,rl=[];
 const norm=v=>String(v).replace(/[\s\-]/g,'').toLowerCase();
 function findPart(code){const c=norm(code);return c.length>=4?parts.find(p=>norm(p.no)==c||norm(p.ccp)==c||norm(p.old)==c):null}
-function go(p){res.style.display='none';q.value='';rl=[];select(p)}
+function go(p){res.style.display='none';q.value='';rl=[];select(p,true)}
 window.go=go;
 function runSearch(){const s=q.value.trim().toLowerCase();res.innerHTML='';rl=[];ri=0;if(!s){res.style.display='none';return}
  const w=s.split(/\s+/);rl=parts.filter(p=>{const h=(p.no+' '+p.ccp+' '+p.old+' '+p.desc+' '+p.cat+' '+p.loc).toLowerCase();return w.every(x=>h.includes(x))});
@@ -333,9 +434,28 @@ function closeCat(){cat.style.display='none'}
 document.getElementById('cx').onclick=closeCat;document.getElementById('pv').onclick=()=>openCat((cu+units.length-1)%units.length);document.getElementById('nx').onclick=()=>openCat((cu+1)%units.length);
 // ---------- loop
 function loop(){requestAnimationFrame(loop);
- const sp=.08*Math.max(1,dist/8);if(keys.w||keys.arrowup){tgt.x-=Math.sin(th)*sp;tgt.z-=Math.cos(th)*sp}if(keys.s||keys.arrowdown){tgt.x+=Math.sin(th)*sp;tgt.z+=Math.cos(th)*sp}
- if(keys.a||keys.arrowleft){tgt.x-=Math.cos(th)*sp;tgt.z+=Math.sin(th)*sp}if(keys.d||keys.arrowright){tgt.x+=Math.cos(th)*sp;tgt.z-=Math.sin(th)*sp}
- if(goal){tgt.lerp(goal.t,.12);dist+=(goal.d-dist)*.12;th+=(goal.a-th)*.12;ph_+=(goal.b-ph_)*.12}
+ if(fpMode){
+  const wsp=.095,tsp=.032;
+  const fx=-Math.sin(fpYaw),fz=-Math.cos(fpYaw),rx=Math.cos(fpYaw),rz=-Math.sin(fpYaw);
+  let movedWalk=false;
+  if(keys.w||keys.arrowup||padHeld.fwd){fpPos.x+=fx*wsp;fpPos.z+=fz*wsp;movedWalk=true}
+  if(keys.s||keys.arrowdown||padHeld.back){fpPos.x-=fx*wsp;fpPos.z-=fz*wsp;movedWalk=true}
+  if(keys.a||keys.arrowleft||padHeld.left){fpPos.x-=rx*wsp;fpPos.z-=rz*wsp;movedWalk=true}
+  if(keys.d||keys.arrowright||padHeld.right){fpPos.x+=rx*wsp;fpPos.z+=rz*wsp;movedWalk=true}
+  if(keys.q||padHeld.tl){fpYaw+=tsp;movedWalk=true}
+  if(keys.e||padHeld.tr){fpYaw-=tsp;movedWalk=true}
+  if(movedWalk){fpGoal=null;clampWalkPos()}
+  if(fpGoal){
+   fpPos.lerp(fpGoal.pos,.11);
+   const dyaw=((fpGoal.yaw-fpYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+   fpYaw+=dyaw*.12;fpPitch+=(fpGoal.pitch-fpPitch)*.12;
+   if(fpPos.distanceTo(fpGoal.pos)<.03&&Math.abs(dyaw)<.01)fpGoal=null;
+  }
+ }else{
+  const sp=.08*Math.max(1,dist/8);if(keys.w||keys.arrowup){tgt.x-=Math.sin(th)*sp;tgt.z-=Math.cos(th)*sp}if(keys.s||keys.arrowdown){tgt.x+=Math.sin(th)*sp;tgt.z+=Math.cos(th)*sp}
+  if(keys.a||keys.arrowleft){tgt.x-=Math.cos(th)*sp;tgt.z+=Math.sin(th)*sp}if(keys.d||keys.arrowright){tgt.x+=Math.cos(th)*sp;tgt.z-=Math.sin(th)*sp}
+  if(goal){tgt.lerp(goal.t,.12);dist+=(goal.d-dist)*.12;th+=(goal.a-th)*.12;ph_+=(goal.b-ph_)*.12}
+ }
  const t=Date.now();units.forEach(u=>{if(u.fl.visible)u.fl.material.opacity=.4+.25*Math.sin(t/250)});
  if(shopPickOn){
   pickMat.emissiveIntensity=.55+.45*Math.sin(t/210);

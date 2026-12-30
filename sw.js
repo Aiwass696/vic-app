@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vic-app-v13-pro-cloud-r13';
+const CACHE_NAME = 'vic-app-v13-pro-cloud-r14';
 const CORE_ASSETS = [
   './',
   './index.html',
