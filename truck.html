@@ -554,8 +554,8 @@ window.showTruckLoadError = function (error) {
 <!-- Full-Screen 3D Viewport -->
 <div id="canvas-container"></div>
 
-<!-- Slim Top Toolbar (Does not block canvas interaction) -->
-<header class="fixed top-3 left-3 right-3 z-20 flex flex-col lg:flex-row lg:items-center justify-between gap-2 pointer-events-none">
+<!-- Slim Top Toolbar (Does not block canvas interaction; collapsible via Hide Bar) -->
+<header id="truck-toolbar" class="fixed top-3 left-3 right-3 z-20 flex flex-col lg:flex-row lg:items-center justify-between gap-2 pointer-events-none">
   <!-- Brand & Camera Views -->
   <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl">
     <div class="px-2.5 py-1 flex items-center gap-2 border-r border-slate-700/80 mr-0.5">
@@ -623,8 +623,16 @@ window.showTruckLoadError = function (error) {
     <button id="toggle-guide-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-slate-200 border border-slate-700/80 shadow-2xl transition">
       Show Guide
     </button>
+    <button id="hide-toolbar-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-sky-300 border border-slate-700/80 shadow-2xl transition" title="Hide toolbar for full 3D view">
+      ▲ Hide Bar
+    </button>
   </div>
 </header>
+
+<!-- Floating Restore Pill when Truck Toolbar is hidden -->
+<button id="show-toolbar-btn" type="button" class="hidden fixed top-3 right-3 z-30 px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-900/92 hover:bg-slate-800 backdrop-blur-md text-sky-300 border border-sky-500/70 shadow-2xl transition">
+  ▼ Controls
+</button>
 
 <!-- Live 3D Stock Heat Map Legend Pill -->
 <div id="heatmap-legend" class="hidden fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2.5 bg-slate-950/92 backdrop-blur-md border border-slate-700/90 rounded-2xl px-3.5 py-2 text-[11px] text-slate-200 shadow-2xl">
@@ -4196,6 +4204,20 @@ function openTruckBarcodeScanner() {
   if (glbBtn && window.VIC3DPro && window.VIC3DPro.glb) {
     const glbMgr = window.VIC3DPro.glb.createManager({ scene, defaultY: 0, defaultTargetSize: 2.2, label: "Truck" });
     glbBtn.addEventListener("click", () => glbMgr.toggleUI());
+  }
+
+  const toolbarEl = document.getElementById("truck-toolbar");
+  const hideBarBtn = document.getElementById("hide-toolbar-btn");
+  const showBarBtn = document.getElementById("show-toolbar-btn");
+  if (toolbarEl && hideBarBtn && showBarBtn) {
+    hideBarBtn.addEventListener("click", () => {
+      toolbarEl.classList.add("hidden");
+      showBarBtn.classList.remove("hidden");
+    });
+    showBarBtn.addEventListener("click", () => {
+      toolbarEl.classList.remove("hidden");
+      showBarBtn.classList.add("hidden");
+    });
   }
 })();
 

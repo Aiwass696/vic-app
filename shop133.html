@@ -83,7 +83,8 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
 #leg .leg-hd:hover{background:transparent}
 #leg .leg-hd b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
 #leg .leg-hd button{padding:2px 7px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#e2e8f0}
-@media (max-width:720px){#top{gap:6px;padding:6px 8px}#top h1{font-size:15px}#top input{width:170px;font-size:13px;padding:5px 8px}#top button{padding:5px 8px;font-size:12px}#res{left:10px;right:10px;width:auto}#leg{width:190px;font-size:12px}#help{font-size:11px;padding:4px 10px;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+#topShowTab{position:fixed;right:10px;top:8px;display:none;z-index:10;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid #38bdf8;box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+@media (max-width:720px){#top{gap:6px;padding:6px 8px}#top h1{font-size:15px}#top input{width:170px;font-size:13px;padding:5px 8px}#top button{padding:5px 8px;font-size:12px}#res{left:10px;right:10px;width:auto}#leg{width:190px;font-size:12px}}
 </style></head><body class="studio-pro">
 <div id="top"><h1>Shop 133 Inventory</h1><input id="q" placeholder="Scan or type part #, description…" autocomplete="off" autofocus><button id="bScan" style="background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700">📷 Scan</button>
 <button id="bOver">Overview</button><button id="bCats" title="Show or hide the left Sections panel">📂 Sections</button><button id="bAisle">🚶 Walk Aisles</button><button id="bRow1">Front Row</button><button id="bRow2">Back Row</button><button id="bCorner">Corner</button><button id="bTop">Top view</button>
@@ -92,7 +93,8 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
 <button id="bPick" title="Highlight bins needed for Truck restock">📋 Pick-List</button>
 <button id="bXray" title="Hide outer shop walls for unobstructed orbiting">👁️ X-Ray</button>
 <button id="bGLB" title="Drop in an iPhone LiDAR scan or Blender .glb 3D model">📦 3D Scan / GLB</button>
-<button id="bBack" title="Save my photos to a backup file">💾 Backup</button><button id="bRest" title="Restore photos from a backup file">⬆ Restore</button><input type="file" id="pf" accept="image/*" hidden><input type="file" id="rf" accept=".json,application/json" hidden><small id="stat"></small></div>
+<button id="bBack" title="Save my photos to a backup file">💾 Backup</button><button id="bRest" title="Restore photos from a backup file">⬆ Restore</button><button id="bHideTop" title="Hide toolbar for full-screen 3D view" style="margin-left:auto">▲ Hide Bar</button><input type="file" id="pf" accept="image/*" hidden><input type="file" id="rf" accept=".json,application/json" hidden><small id="stat"></small></div>
+<button id="topShowTab" type="button">▼ Controls</button>
 <div id="res"></div><div id="leg"></div><button id="legTab" type="button">📂 Sections</button>
 <div id="heatLeg"><b>🔥 Stock Heat Map:</b><span><i style="background:#10b981"></i>Stocked (3+)</span><span><i style="background:#f59e0b"></i>Low (1–2)</span><span><i style="background:#ef4444"></i>Out / Restock</span></div>
 <div id="walkHud">
@@ -114,7 +116,6 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
   <div class="wh-tip">◀/▶ walks along row · ▲/▼ closer/back · Drag to look</div>
 </div>
 <div id="pickHud"><div class="ph-hd"><b id="pickTitle">📋 Restock Pick-List</b><button id="pickClose" type="button">✕</button></div><div class="ph-body" id="pickBody"></div></div>
-<div id="help">Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog</div>
 <div id="tip" class="card"></div><div id="foc"></div>
 <div id="pin" class="card"><button id="pinx">✕</button><div id="pinb"></div></div>
 <div id="scan"><div><div class="scan-wrap"><video id="cv" playsinline muted></video><div class="scan-line"></div></div><p id="sm" style="margin:10px 0 8px;color:#7dd3fc;font-weight:600">Point the camera at a barcode…</p><button id="scx" style="background:#1e293b;color:#fff;border-color:#475569;font-weight:700">Cancel</button></div></div>
@@ -781,6 +782,14 @@ window.addEventListener('storage',e=>{if(e.key==='vic_pro_restock_v1'){if(shopPi
 applyShopStudio(true);
 try{const __ov=JSON.parse(localStorage.getItem('vic_pro_shop133_qty_v1')||'{}')||{};parts.forEach(p=>{p._baseQty=p.qty;if(__ov[p.no]){p.qty=Math.max(0,p._baseQty+Number(__ov[p.no]));redrawBinLabel(p)}});updateShopStat()}catch(_){}
 loadPhotos();place();loop();
-(function(){const topEl=document.getElementById('top');const syncTop=()=>{if(!topEl)return;document.documentElement.style.setProperty('--top-h',Math.ceil(topEl.getBoundingClientRect().height)+'px')};syncTop();window.addEventListener('resize',syncTop);if(window.ResizeObserver)new ResizeObserver(syncTop).observe(topEl)})();
+(function(){
+ const topEl=document.getElementById('top'),hideBtn=document.getElementById('bHideTop'),showTab=document.getElementById('topShowTab');
+ let topHidden=false;
+ const syncTop=()=>{if(!topEl)return;const h=topHidden?0:Math.ceil(topEl.getBoundingClientRect().height);document.documentElement.style.setProperty('--top-h',h+'px')};
+ const setTopHidden=(hide)=>{topHidden=!!hide;if(topEl)topEl.style.display=topHidden?'none':'flex';if(showTab)showTab.style.display=topHidden?'block':'none';syncTop()};
+ if(hideBtn)hideBtn.onclick=()=>setTopHidden(true);
+ if(showTab)showTab.onclick=()=>setTopHidden(false);
+ syncTop();window.addEventListener('resize',syncTop);if(window.ResizeObserver)new ResizeObserver(syncTop).observe(topEl);
+})();
 </script><script src="./vic-space-bridge.js"></script>
 </body></html>
