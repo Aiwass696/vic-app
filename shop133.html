@@ -78,17 +78,22 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
 #pickHud button.fly{background:#0284c7;border-color:#0ea5e9}
 #pickHud button.ok{background:#059669;border-color:#10b981}
 #pickHud button.xfer{background:#d97706;border-color:#f59e0b}
-@media (max-width:720px){#top{gap:6px;padding:6px 8px}#top h1{font-size:15px}#top input{width:170px;font-size:13px;padding:5px 8px}#top button{padding:5px 8px;font-size:12px}#res{left:10px;right:10px;width:auto}#leg{width:175px;font-size:12px}#help{font-size:11px;padding:4px 10px;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+#legTab{position:fixed;left:10px;top:calc(var(--top-h,56px) + 8px);display:none;z-index:6;padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid #38bdf8;box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#leg .leg-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 6px;border-bottom:1px solid #334155;margin-bottom:4px;cursor:default}
+#leg .leg-hd:hover{background:transparent}
+#leg .leg-hd b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+#leg .leg-hd button{padding:2px 7px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#e2e8f0}
+@media (max-width:720px){#top{gap:6px;padding:6px 8px}#top h1{font-size:15px}#top input{width:170px;font-size:13px;padding:5px 8px}#top button{padding:5px 8px;font-size:12px}#res{left:10px;right:10px;width:auto}#leg{width:190px;font-size:12px}#help{font-size:11px;padding:4px 10px;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style></head><body class="studio-pro">
 <div id="top"><h1>Shop 133 Inventory</h1><input id="q" placeholder="Scan or type part #, description…" autocomplete="off" autofocus><button id="bScan" style="background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700">📷 Scan</button>
-<button id="bOver">Overview</button><button id="bAisle">🚶 Walk Aisles</button><button id="bRow1">Front Row</button><button id="bRow2">Back Row</button><button id="bCorner">Corner</button><button id="bTop">Top view</button>
+<button id="bOver">Overview</button><button id="bCats" title="Show or hide the left Sections panel">📂 Sections</button><button id="bAisle">🚶 Walk Aisles</button><button id="bRow1">Front Row</button><button id="bRow2">Back Row</button><button id="bCorner">Corner</button><button id="bTop">Top view</button>
 <button id="bStudio" class="pro-on" title="Toggle Studio 3D PBR lighting">✨ Studio 3D: Pro</button>
 <button id="bHeat" title="Color-code bins by live stock level">🔥 Heat Map</button>
 <button id="bPick" title="Highlight bins needed for Truck restock">📋 Pick-List</button>
 <button id="bXray" title="Hide outer shop walls for unobstructed orbiting">👁️ X-Ray</button>
 <button id="bGLB" title="Drop in an iPhone LiDAR scan or Blender .glb 3D model">📦 3D Scan / GLB</button>
 <button id="bBack" title="Save my photos to a backup file">💾 Backup</button><button id="bRest" title="Restore photos from a backup file">⬆ Restore</button><input type="file" id="pf" accept="image/*" hidden><input type="file" id="rf" accept=".json,application/json" hidden><small id="stat"></small></div>
-<div id="res"></div><div id="leg"></div>
+<div id="res"></div><div id="leg"></div><button id="legTab" type="button">📂 Sections</button>
 <div id="heatLeg"><b>🔥 Stock Heat Map:</b><span><i style="background:#10b981"></i>Stocked (3+)</span><span><i style="background:#f59e0b"></i>Low (1–2)</span><span><i style="background:#ef4444"></i>Out / Restock</span></div>
 <div id="walkHud">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px"><b>🚶 Row Walk</b><div style="display:flex;gap:4px"><button id="whFace" type="button" style="padding:3px 8px;font-size:11px;font-weight:700;border-radius:7px;border:1px solid #10b981;background:#065f46;color:#fff" title="Snap view straight at the shelves">🎯 Face Row</button><button id="whExit" type="button" style="padding:3px 8px;font-size:11px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#cbd5e1">Exit</button></div></div>
@@ -522,12 +527,34 @@ function applyFocus(){
   [...leg.children].forEach(x=>x.classList.toggle('on',x._c===focus&&!!focus));
   if(focus){const us=units.map((u,i)=>[u,i]).filter(([u])=>u.cat==focus);const n=us.reduce((a,[u])=>a+u.items.length,0);
    focEl.style.display='block';focEl.style.background=col[focus];focEl.textContent=focus+' · '+n+' bins · '+us.map(([u,i])=>'U'+(i+1)).join(', ');
-   const xs=us.map(([u])=>u.gx),zs=us.map(([u])=>u.gz),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2+.8;
-   const w=Math.max(...xs)-Math.min(...xs)+W+1.5,dp=Math.max(...zs)-Math.min(...zs);fly(new THREE.Vector3(cx,1.1,cz),Math.max(6.5,w/1.25+dp*.6),0,1.15)}
+   const xs=us.map(([u])=>u.gx),zs=us.map(([u])=>u.gz),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2+.4;
+   const aspect=Math.max(.42,cam.aspect||(innerWidth/Math.max(1,innerHeight)));
+   const hTan=Math.tan((50*Math.PI/180)/2)*aspect;
+   const needW=(Math.max(...xs)-Math.min(...xs))+W+2.2;
+   const needD=(Math.max(...zs)-Math.min(...zs));
+   const distW=(needW*.65)/hTan;
+   const distD=10.2+needD*1.15;
+   const focusDist=Math.min(34,Math.max(10.2,distW,distD));
+   fly(new THREE.Vector3(cx,1.15,cz),focusDist,0,0.94)}
   else focEl.style.display='none'}
 const catList=cats;
-const all=document.createElement('div');all.className='all';all.textContent='Show all';all.onclick=()=>{focus=null;applyFocus();overview()};leg.appendChild(all);
-cats.forEach(c=>{const d=document.createElement('div');d._c=c;d.innerHTML='<i style="background:'+col[c]+'"></i><span>'+c+'</span>';d.onclick=()=>{focus=focus==c?null:c;applyFocus();if(!focus)overview()};leg.appendChild(d)});
+const legTab=document.getElementById('legTab'),bCatsBtn=document.getElementById('bCats');
+let legHidden=false;
+function setLegVisible(show){
+  legHidden=!show;
+  leg.style.display=show?'block':'none';
+  if(legTab)legTab.style.display=show?'none':'block';
+  if(bCatsBtn)bCatsBtn.textContent=show?'📂 Hide Sections':'📂 Sections';
+}
+if(bCatsBtn)bCatsBtn.onclick=()=>setLegVisible(legHidden);
+if(legTab)legTab.onclick=()=>setLegVisible(true);
+const legHd=document.createElement('div');legHd.className='leg-hd';
+legHd.innerHTML='<b>Sections</b><button type="button" title="Hide sections list">Hide ✕</button>';
+legHd.querySelector('button').onclick=e=>{e.stopPropagation();setLegVisible(false)};
+leg.appendChild(legHd);
+const all=document.createElement('div');all.className='all';all.textContent='Show all';all.onclick=()=>{focus=null;applyFocus();overview();if(innerWidth<=720)setLegVisible(false)};leg.appendChild(all);
+cats.forEach(c=>{const d=document.createElement('div');d._c=c;d.innerHTML='<i style="background:'+col[c]+'"></i><span>'+c+'</span>';d.onclick=()=>{focus=focus==c?null:c;applyFocus();if(!focus)overview();if(innerWidth<=720)setLegVisible(false)};leg.appendChild(d)});
+setLegVisible(innerWidth>720);
 // ---------- search + scanning
 const q=document.getElementById('q'),res=document.getElementById('res');let ri=0,rl=[];
 const norm=v=>String(v).replace(/[\s\-]/g,'').toLowerCase();
