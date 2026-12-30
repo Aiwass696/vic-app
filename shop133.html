@@ -29,22 +29,68 @@ button{padding:7px 12px;border:1px solid #9aa7b2;border-radius:8px;background:#f
 #foc{position:fixed;top:calc(var(--top-h,56px) + 8px);left:50%;transform:translateX(-50%);display:none;z-index:5;color:#fff;font-weight:700;font-size:16px;padding:8px 18px;border-radius:24px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
 #pin{position:fixed;right:12px;bottom:46px;width:310px;max-height:78vh;overflow:auto;background:#fff;border:2px solid #00a85a;border-radius:12px;padding:10px;display:none;z-index:7;box-shadow:0 6px 22px rgba(0,0,0,.3)}
 #pinx{float:right}
-#scan{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:30;align-items:center;justify-content:center}
-#scan>div{background:#fff;border-radius:14px;padding:14px;text-align:center}#scan video{width:min(80vw,520px);border-radius:10px;background:#000}
+#scan{position:fixed;inset:0;background:rgba(2,6,23,.86);backdrop-filter:blur(6px);display:none;z-index:30;align-items:center;justify-content:center}
+#scan>div{background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:16px;padding:16px;text-align:center;width:min(92vw,520px);box-shadow:0 20px 55px rgba(0,0,0,.6)}#scan video{width:100%;max-height:58vh;object-fit:cover;border-radius:10px;background:#000;border:2px solid #0284c7}
+#scan .scan-wrap{position:relative}#scan .scan-line{position:absolute;left:10%;right:10%;top:50%;height:2px;background:rgba(239,68,68,.9);box-shadow:0 0 12px #ef4444;pointer-events:none}
 #leg .all{font-weight:700;border-bottom:1px solid #dde;margin-bottom:4px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.acts button{padding:6px 10px;font-size:13px}
+body.studio-pro{background:#0b111a;color:#e2e8f0}
+body.studio-pro #top{background:rgba(15,23,42,.92);border-bottom-color:#334155;color:#f8fafc;backdrop-filter:blur(10px)}
+body.studio-pro #top small{color:#94a3b8}
+body.studio-pro #top input{background:#020617;border-color:#334155;color:#f8fafc}
+body.studio-pro #top button{background:#1e293b;border-color:#334155;color:#e2e8f0}
+body.studio-pro #top button:hover{background:#334155}
+body.studio-pro #top button.pro-on{background:#d97706;border-color:#f59e0b;color:#fff;font-weight:700}
+body.studio-pro #top button.heat-on{background:#059669;border-color:#10b981;color:#fff;font-weight:700}
+body.studio-pro #top button.pick-on{background:#dc2626;border-color:#f87171;color:#fff;font-weight:700}
+body.studio-pro #top button.xray-on{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
+body.studio-pro #leg{background:rgba(15,23,42,.92);border-color:#334155;color:#e2e8f0;backdrop-filter:blur(10px)}
+body.studio-pro #leg div:hover{background:#1e293b}
+body.studio-pro #leg div.on{outline-color:#38bdf8}
+body.studio-pro #leg .all{border-bottom-color:#334155}
+body.studio-pro #help{background:rgba(15,23,42,.9);border-color:#334155;color:#cbd5e1}
+body.studio-pro #res{background:#0f172a;border-color:#334155;color:#e2e8f0}
+body.studio-pro #res div{border-bottom-color:#1e293b}
+body.studio-pro #res div:hover,body.studio-pro #res div.act{background:#1e3a5f}
+#top button.pro-on{background:#d97706;border-color:#b45309;color:#fff;font-weight:700}
+#top button.heat-on{background:#059669;border-color:#047857;color:#fff;font-weight:700}
+#top button.pick-on{background:#dc2626;border-color:#b91c1c;color:#fff;font-weight:700}
+#top button.xray-on{background:#0284c7;border-color:#0369a1;color:#fff;font-weight:700}
+#heatLeg{position:fixed;left:10px;bottom:44px;display:none;z-index:7;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:7px 12px;font-size:12px;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#heatLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+#pickHud{position:fixed;right:12px;top:calc(var(--top-h,56px) + 10px);width:min(92vw,340px);max-height:calc(100vh - var(--top-h,56px) - 70px);display:none;flex-direction:column;z-index:12;background:rgba(15,23,42,.96);color:#f8fafc;border:1px solid #f59e0b;border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(10px)}
+#pickHud .ph-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(127,29,29,.65);border-bottom:1px solid #334155}
+#pickHud .ph-body{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#pickHud .ph-item{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:9px;font-size:12px}
+#pickHud .ph-item.picked{border-color:#10b981;background:rgba(6,78,59,.45)}
+#pickHud .ph-acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#pickHud button{padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid #475569;background:#0f172a;color:#f8fafc}
+#pickHud button.fly{background:#0284c7;border-color:#0ea5e9}
+#pickHud button.ok{background:#059669;border-color:#10b981}
+#pickHud button.xfer{background:#d97706;border-color:#f59e0b}
 @media (max-width:720px){#top{gap:6px;padding:6px 8px}#top h1{font-size:15px}#top input{width:170px;font-size:13px;padding:5px 8px}#top button{padding:5px 8px;font-size:12px}#res{left:10px;right:10px;width:auto}#leg{width:175px;font-size:12px}#help{font-size:11px;padding:4px 10px;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-</style></head><body>
-<div id="top"><h1>Shop 133 Inventory</h1><input id="q" placeholder="Scan or type part #, description…" autocomplete="off" autofocus><button id="bScan">📷 Scan</button>
-<button id="bOver">Overview</button><button id="bAisle">Walk in</button><button id="bCorner">Corner</button><button id="bTop">Top view</button><button id="bBack" title="Save my photos to a backup file">💾 Backup</button><button id="bRest" title="Restore photos from a backup file">⬆ Restore</button><input type="file" id="pf" accept="image/*" hidden><input type="file" id="rf" accept=".json,application/json" hidden><small id="stat"></small></div>
+</style></head><body class="studio-pro">
+<div id="top"><h1>Shop 133 Inventory</h1><input id="q" placeholder="Scan or type part #, description…" autocomplete="off" autofocus><button id="bScan" style="background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700">📷 Scan</button>
+<button id="bOver">Overview</button><button id="bAisle">Walk in</button><button id="bRow1">Front Row</button><button id="bRow2">Back Row</button><button id="bCorner">Corner</button><button id="bTop">Top view</button>
+<button id="bStudio" class="pro-on" title="Toggle Studio 3D PBR lighting">✨ Studio 3D: Pro</button>
+<button id="bHeat" title="Color-code bins by live stock level">🔥 Heat Map</button>
+<button id="bPick" title="Highlight bins needed for Truck restock">📋 Pick-List</button>
+<button id="bXray" title="Hide outer shop walls for unobstructed orbiting">👁️ X-Ray</button>
+<button id="bGLB" title="Drop in an iPhone LiDAR scan or Blender .glb 3D model">📦 3D Scan / GLB</button>
+<button id="bBack" title="Save my photos to a backup file">💾 Backup</button><button id="bRest" title="Restore photos from a backup file">⬆ Restore</button><input type="file" id="pf" accept="image/*" hidden><input type="file" id="rf" accept=".json,application/json" hidden><small id="stat"></small></div>
 <div id="res"></div><div id="leg"></div>
-<div id="help">Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Walls hide when you go outside · Double-click = photo catalog</div>
+<div id="heatLeg"><b>🔥 Stock Heat Map:</b><span><i style="background:#10b981"></i>Stocked (3+)</span><span><i style="background:#f59e0b"></i>Low (1–2)</span><span><i style="background:#ef4444"></i>Out / Restock</span></div>
+<div id="pickHud"><div class="ph-hd"><b id="pickTitle">📋 Restock Pick-List</b><button id="pickClose" type="button">✕</button></div><div class="ph-body" id="pickBody"></div></div>
+<div id="help">Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog</div>
 <div id="tip" class="card"></div><div id="foc"></div>
 <div id="pin" class="card"><button id="pinx">✕</button><div id="pinb"></div></div>
-<div id="scan"><div><video id="cv" playsinline muted></video><p id="sm">Point the camera at a barcode…</p><button id="scx">Cancel</button></div></div>
+<div id="scan"><div><div class="scan-wrap"><video id="cv" playsinline muted></video><div class="scan-line"></div></div><p id="sm" style="margin:10px 0 8px;color:#7dd3fc;font-weight:600">Point the camera at a barcode…</p><button id="scx" style="background:#1e293b;color:#fff;border-color:#475569;font-weight:700">Cancel</button></div></div>
 <div id="cat"><div><div id="cath"><button id="pv">◀</button><h2 id="cht"></h2><button id="nx">▶</button><button id="cx">✕ Close</button></div><div id="catb"><div id="big" class="card"></div><div id="grid"></div></div></div></div>
 <script src="three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="./vendor/GLTFLoader.js"></script>
+<script src="./vendor/zxing.min.js"></script>
+<script src="./vic-3d-pro.js"></script>
 <script>
 const RAW=[["150000001","N/A","T0000_CHANGER 110V_FR","T0000FR","Vending & Bar Gun Systems","No",2],["150000006","N/A","T0005_CHANGER 24V_FR","T0005FR","Vending & Bar Gun Systems","No",4],["150000008","N/A","T0012_CARBONATOR FAST FLOW_FR","T0012FR","Other Parts & Kits","Yes",13],["150000004","N/A","T0001_VALIDTR 10BTN_FR","T0013FR","Vending & Bar Gun Systems","No",17],["150000010","N/A","T0014_BARGUN 14BTN 60636_FR","T0014FR","Vending & Bar Gun Systems","Yes",3],["150000011","N/A","T0015_BARGUN 12BTN 50536_FR","T0015FR","Vending & Bar Gun Systems","No",1],["150000013","N/A","T0019_CHANGER 5 TUBE_FR","T0019FR","Tubing, Fittings & Valves","Yes",12],["150000015","N/A","T0028_CTRL BOARD G3 ROYAL_FR","T0028FR","Control Boards & Electronics","No",3],["150000016","N/A","T0014_BARGUN 14BTN 60636_FR","T0014FR","Vending & Bar Gun Systems","Yes",4],["150000011","N/A","T0015_BARGUN 12BTN 50536_FR","T0015FR","Vending & Bar Gun Systems","Yes",20],["150000023","N/A","T0060_CTRL BOARD DN5800 & BEVMAX 3&4_FR","T0060FR","Control Boards & Electronics","Yes",5],["150000034","N/A","T0019_CHANGER 5 TUBE_NFR","T0019NFR","Tubing, Fittings & Valves","No",1],["150000051","N/A","122665_KIT REFRIG DOMESTIC BV4_FR","122665FR","Refrigeration & Compressors","Yes",6],["150000053","N/A","134883_READER CASHLESS W/BILL VLDTR_FR","134883FR","Vending & Bar Gun Systems","Yes",1],["150000403","3505991","PROBE LEVEL CNTRL SEALED PRO","1070440","Electrical, Sensors & Relays","No",15],["150000483","3515931","SCALE INHIBITOR ASSY ( COMPLETE )","1070275","Filtration & Sanitization","No",3],["150000672","3506332","PROBE LEVEL CONTROL QUAD","1069920","Electrical, Sensors & Relays","No",5],["150000682","3515890","BULB F32T8/SP41/ECO 36/CS","1069900","Lighting & Ballasts","Yes",37],["150000697","N/A","MOTOR CONDR. FAN REVERSING 9W","1069871","Motors & Fans","No",3],["150000698","3515880","TIMER REVERSE CONDENSER FAN MOTOR","1069870","Other Parts & Kits","No",2],["150000867","N/A","ADAPTER,CORD,PROBE TO MOTOR,2 PRONG TO 3","1069540","Motors & Fans","No",1],["150001181","3515953","REPAIR KIT START COMP GDM10/12","1068795","Refrigeration & Compressors","No",4],["150001274","3506168","PIN COTTER BOWTIE AGITATOR IDB","1068570","Fasteners & Mechanical","No",6],["150001284","3500480","MOTOR FAN ASSY EVAP. GIII","1068537","Motors & Fans","No",10],["150001375","3505588","HARNESS WIRE MOTOR","1068332","Motors & Fans","No",3],["150001484","3515993","DRYER FILTER 6872","1068080","Refrigeration & Compressors","No",3],["150001534","3506142","TEE 1/4B X 1/4B X 1/4NPT","1067980","Tubing, Fittings & Valves","No",1],["150001628","3506265","FAUCET AERATOR 2323","1067758","Tubing, Fittings & Valves","No",1],["150001730","3506013","SCREW TF SM 10 16PNPH 16SS","1067543","Fasteners & Mechanical","No",2],["150001732","3502885","MANIFOLD 12 BUTTON BARGUN","1067541","Tubing, Fittings & Valves","No",2],["150001949","3515913","SCALESTICK SS10 FITS 10\"PREF HOUSNG","1067082","Filtration & Sanitization","No",1],["150001976","3505442","NUT HEX JAM 1/4- 28 SS 400 SER","1067025","Fasteners & Mechanical","No",5],["150002029","3511028","HANDLE T RV804 SS","1066907","Cabinet, Door & Hardware","No",1],["150002075","3515937","SELECTOR VALVE BIB 12HG","1066830","Tubing, Fittings & Valves","No",2],["150002206","3511156","FLOAT ASSY 115V","1066431","Other Parts & Kits","No",12],["150002331","3516060","BASE LAMPHOLDER GDM23/26/35","1066158","Lighting & Ballasts","No",3],["150002388","3516182","BRACKET MOUNTING UNIVERSAL FLOJET","1066051","Cabinet, Door & Hardware","Yes",2],["150002401","3505560","VALVE UF1 OPTIFILL 1.5 3","1066025","Tubing, Fittings & Valves","No",9],["150002447","3521893","HANDLE DOOR BLACK GDM35RF","1065926","Cabinet, Door & Hardware","Yes",1],["150002472","3502785","COVER BARGUN 12 14 BUTTON","1065867","Cabinet, Door & Hardware","No",1],["150002513","3505446","WASHER SS 10","1065735","Fasteners & Mechanical","No",1],["150002571","3511177","RELAY PB","1065598","Electrical, Sensors & Relays","No",12],["150002573","3500529","DECAL DIET DR PEPPER 11 PER SH","1065594","Decals & Merchandising","No",4],["150002591","3505975","SWITCH MICRO B","1065564","Electrical, Sensors & Relays","No",5],["150002710","3505691","NUT HEX 10 32 SS 18 8","1065305","Fasteners & Mechanical","Yes",1],["150002718","N/A","SWITCH SOLD OUT ASSY","1065265","Electrical, Sensors & Relays","No",1],["150002799","3505465","PAN DRAIN ED300 BLK FOAMED","1057023","Cabinet, Door & Hardware","No",1],["150002939","3505415","PROBE ROD 210898","1055079","Electrical, Sensors & Relays","No",2],["150002941","3505653","PROBE ROD 210899","1055077","Electrical, Sensors & Relays","No",3],["150002963","3500846","SWITCH WATER BOOSTER PRESSURE","1055036","Electrical, Sensors & Relays","No",1],["150002968","3521837","LEG 21 X 23 FS ASSY","1055022","Cabinet, Door & Hardware","Yes",2],["150003009","3510372","LEVER VALVE UF 1 OPTIFILL","959056","Tubing, Fittings & Valves","No",11],["150003015","3510385","NUT HEX 5/8 18SS JAM SPC","959034","Fasteners & Mechanical","No",5],["150003048","3515523","PIN REPLCMNT KIT MD SERS","958978","Fasteners & Mechanical","No",2],["150003051","3510414","VALVE UF1 OPTIFILL","958969","Tubing, Fittings & Valves","No",1],["150003220","3510368","KIT SODA LEVER FRONT VALVE LEV","958609","Tubing, Fittings & Valves","Yes",35],["150003304","3509286","BEARING REAR","958361","Fasteners & Mechanical","No",5],["150003305","3520775","FILTER INLINE WATER CFS717","958358","Filtration & Sanitization","No",2],["150003320","3509344","PANEL SPLASH","958312","Cabinet, Door & Hardware","No",1],["150003347","3509316","TERMINAL BLOCK","958261","Electrical, Sensors & Relays","No",1],["150003396","3505100","CONTROL COLD GDM/T MODELS","958147","Control Boards & Electronics","No",4],["150003428","3509307","OVERLOAD COMPRESSOR","958066","Electrical, Sensors & Relays","No",2],["150003747","N/A","BULB F30/T8/CW/4 24/CS","545392","Lighting & Ballasts","No",24],["150003856","3520786","SPRING DOOR ALL GDM","544963","Cabinet, Door & Hardware","Yes",5],["150003944","N/A","BULB F30/T8/CW 6/CS","544192","Lighting & Ballasts","No",3],["150004017","3505047","VALVE TAP","543934","Tubing, Fittings & Valves","No",5],["150004065","3520803","OUTLET ELECTRICAL F/COMPRESSR","543685","Electrical, Sensors & Relays","No",11],["150004150","3525159","HARNESS ASSY HOME SENSOR","543369","Electrical, Sensors & Relays","No",2],["150004156","3520427","HINGE DOOR TOP ALL OTHERS","543337","Cabinet, Door & Hardware","No",2],["150004195","3520477","LED INDICATOR ASSY","542982","Lighting & Ballasts","No",2],["150004226","3504993","ELBOW 3/4 90 DEGREE PVC","542823","Tubing, Fittings & Valves","No",50],["150004238","3504996","PLUG MALE 3 WIRE 15AMP","542776","Electrical, Sensors & Relays","No",2],["150004329","3515747","SWITCH SELECTION","542144","Electrical, Sensors & Relays","Yes",27],["150004334","3520488","GASKET DOOR MT 27","542116","Cabinet, Door & Hardware","No",1],["150004454","3520523","CAPACITOR START 1/2HP 85P5165A","541456","Electrical, Sensors & Relays","No",2],["150004663","3520480","CONTROL TEMPERATURE 609 9911","540762","Control Boards & Electronics","No",1],["150004713","3520457","BULB F72/T12/CW/HO 15/CS","540521","Lighting & Ballasts","No",2],["150004715","N/A","BULB F64/T12/CW/HO 15/CS","540518","Lighting & Ballasts","No",1],["150004727","3501974","DECAL CO2 LINETAPE 11/SH","540485","Decals & Merchandising","No",75],["150004752","3505046","ALLOY BRAZING 15 28PCS/TUBE","540197","Tubing, Fittings & Valves","Yes",28],["150004856","3515805","UNIT REFRIGERATION DN5000","523013","Refrigeration & Compressors","Yes",2],["150004866","3520486","START KIT COMP GDM26/35 SLFR","522990","Refrigeration & Compressors","No",1],["150004867","3520438","START KIT COMP GDM45/69","522989","Refrigeration & Compressors","No",2],["150004905","3515792","BOARD CONTROL KO GIII","522877","Control Boards & Electronics","No",2],["150004923","3520453","HARNESS KO SERIAL CHANGER","522811","Electrical, Sensors & Relays","No",1],["150005008","3505061","SANITIZER KAY 5 1/1 OZ PKG","522231","Filtration & Sanitization","Yes",210],["150005229","3515559","HARNESS SERIAL CHANGER TDV","521414","Electrical, Sensors & Relays","No",1],["150005292","N/A","MOTOR EVAP. FAN ESM10/12/28/42/46","521113","Motors & Fans","No",9],["150005306","3515554","SWITCH LIMIT DN5000","521028","Electrical, Sensors & Relays","No",1],["150005321","3515626","SWITCH LOWER LIMIT DN5000","520925","Electrical, Sensors & Relays","No",1],["150005372","3504959","BALLAST LIGHT T8 208V IDL","520818","Lighting & Ballasts","No",4],["150005378","N/A","CONTROL TEMP GE DN276E W/ADPTR","520798","Control Boards & Electronics","Yes",1],["150005454","3515582","CONTROL THRMSTAT DEFROST D600E","520600","Control Boards & Electronics","No",2],["150005478","N/A","MOTOR CONVEYOR DN5000","520374","Motors & Fans","No",1],["150005599","3515580","FUSE 10 AMP 32V SLO BLO","520107","Electrical, Sensors & Relays","No",1],["150005600","3515613","HARNESS TRAY DN5000","520103","Electrical, Sensors & Relays","No",1],["150005611","3515620","MEMBRANE BUTTON ARRAY DN5000","520088","Control Boards & Electronics","No",1],["150005781","3504909","SWITCH TOGGLE","519595","Electrical, Sensors & Relays","Yes",3],["150006080","3520142","DRIER","517767","Refrigeration & Compressors","No",9],["150006214","3515654","STABALIZER CHAIN GIII","517091","Fasteners & Mechanical","No",1],["150006295","3525050","SHIM 3/32 FLAT SHIM E MODEL","516885","Fasteners & Mechanical","No",4],["150006326","3504957","BALLAST T8 25 32W/120V ELECTRONIC","516803","Lighting & Ballasts","No",2],["150006374","3504966","SWITCH DOOR AFTER RUN 1521","516644","Electrical, Sensors & Relays","No",3],["150006381","3504889","MOTOR FAN 115V 9W","516623","Motors & Fans","No",1],["150006479","3525106","RELAY COMPRESSOR 1/3 HP","516395","Electrical, Sensors & Relays","No",3],["150006532","3525134","HARNESS 24V SERIES 2000","516197","Electrical, Sensors & Relays","No",5],["150006594","N/A","CORD GEM49 RT/LF HINGED 4-WIRE DR","515809","Electrical, Sensors & Relays","No",2],["150006874","3525037","MOTOR EVAPORATOR ESM28/42","514973","Motors & Fans","Yes",3],["150006894","3520153","GASKET DOOR GDM10","514930","Cabinet, Door & Hardware","Yes",1],["150007086","3525015","HINGE DR SPRING ES28 ES6 NEW","514336","Cabinet, Door & Hardware","No",4],["150007241","3514648","PIVOT END DOUBLE REAR GIII","513859","Cabinet, Door & Hardware","No",5],["150007320","3514717","PIVOT END DBL FRNT","513543","Cabinet, Door & Hardware","No",5],["150007413","N/A","LAMPHOLDER DOOR IDL BTM 115/208/220","513207","Lighting & Ballasts","No",2],["150007442","3501900","DECAL DIET DR.PEPPR SF1 7/SH","513118","Decals & Merchandising","No",39],["150007443","3501953","DECAL DIET DR.PEPPR LEV 6/SH","513117","Decals & Merchandising","No",2],["150007492","3520621","CORD POWER 8FT BLACK","512688","Electrical, Sensors & Relays","No",1],["150007590","3520540","DISPLAY LED VCI","511525","Control Boards & Electronics","No",2],["150007716","3509314","PROBE LEVEL CONTROL","510937","Electrical, Sensors & Relays","No",5],["150007786","3514593","OVERLOAD RELAY KIT","510725","Electrical, Sensors & Relays","No",10],["150007833","3520578","LOCK KIT LID (RATCHET STYLE)","510623","Cabinet, Door & Hardware","No",5],["150007880","3509311","NOZZLE ASSY UF1","510469","Tubing, Fittings & Valves","No",163],["150007888","3514563","BLADE FAN EVAPORATOR","510434","Motors & Fans","No",1],["150008013","3514592","NUT KEPS 8 32 W/EX TOOTH WS","509937","Fasteners & Mechanical","No",6],["150008064","3514601","PIVOT REAR ASSY GIII","509781","Cabinet, Door & Hardware","No",1],["150008067","3514610","HARNESS BOARD L.E.D. GII","509715","Electrical, Sensors & Relays","No",3],["150008073","3525280","HARNESS VEND MOTOR","509702","Motors & Fans","No",4],["150008164","3514545","CHAIN GIII ASSY","509270","Fasteners & Mechanical","No",4],["150008239","3505233","SWITCH BULL NOSE PLUNGER","508810","Electrical, Sensors & Relays","No",7],["150008242","3520563","TEE 1\" DRAIN PVC BARB","508801","Tubing, Fittings & Valves","No",5],["150008295","3514558","PAWL PIVOT","508601","Cabinet, Door & Hardware","No",10],["150008446","3514803","NUT R HS SQUARE","507995","Fasteners & Mechanical","No",5],["150008508","3514799","UNIT REFRIGERATION GIII R134A","507783","Refrigeration & Compressors","Yes",10],["150008805","3520035","ADAPTER 3/4 PVC PIPE","506185","Tubing, Fittings & Valves","No",9],["150008812","3519980","TEE 3/4 BARB PVC","506119","Tubing, Fittings & Valves","No",1],["150008834","3519979","LOCK RATCHET","506034","Cabinet, Door & Hardware","No",8],["150008845","3520118","CONTROL TEMP MT12 20","506006","Control Boards & Electronics","Yes",14],["150008870","3514793","BOLT T 8 32 X 3/4IN","505765","Fasteners & Mechanical","No",21],["150008904","3505160","FILTER LINE 5AMP ELEC NSE GII","505502","Filtration & Sanitization","No",8],["150008943","3505190","FREON R134A 30LB","505251","Refrigeration & Compressors","No",94],["150008964","3514772","SENSOR REFRIGERATION MERLIN3","505201","Electrical, Sensors & Relays","No",3],["150009204","3510170","REST CUP 2323 SST OPTI 21.7X9.8\"","504327","Cabinet, Door & Hardware","No",1],["150009216","3514777","BUTTON COIN RETURN","504229","Vending & Bar Gun Systems","No",1],["150009222","3505200","CONTROL HARD START 1/12 1/2HP","504191","Control Boards & Electronics","No",5],["150009255","3505169","RELAY SUPER START 115V","503982","Electrical, Sensors & Relays","No",5],["150009279","3514465","HANDLE T VRV ASSY W/ROYAL SPINDLE","503838","Cabinet, Door & Hardware","No",2],["150009362","N/A","THERMOMETER CABINET BA","503354","Other Parts & Kits","No",1],["150009771","3514449","HARNESS MERLIN MAIN WIRE","501755","Electrical, Sensors & Relays","No",6],["150009821","3505320","VALVE SRV T36 3/8ODX 1 3/4IN","501357","Tubing, Fittings & Valves","No",13],["150009822","3514445","BUSHING BUTTON COIN RETURN","501352","Fasteners & Mechanical","No",3],["150009883","3519976","ROLLER V TRACK","501036","Cabinet, Door & Hardware","No",37],["150009898","3505283","PIN STOP ALL SWING","500997","Fasteners & Mechanical","No",7],["150009900","3519808","HANDLE GDM SWING DOOR BLK","500995","Cabinet, Door & Hardware","No",1],["150009916","3514484","SPRING COIN RETURN","500897","Cabinet, Door & Hardware","No",4],["150009920","3505262","CLIP FRONT PANEL BLACK 1.25 IN LONG","500888","Cabinet, Door & Hardware","Yes",45],["150009952","3514489","NYLINER BRG","500780","Fasteners & Mechanical","No",1],["150009954","3514531","SWITCH ON/OFF","500764","Electrical, Sensors & Relays","No",1],["150009980","3505278","STARTER 18 25W","500605","Other Parts & Kits","No",8],["150009982","3505350","STARTER 14 15 20W W/CONDENSER","500601","Other Parts & Kits","Yes",50],["150009985","3514456","SENSOR HOME GII","500589","Electrical, Sensors & Relays","No",2],["150010066","N/A","MOTOR EVAPORATOR FAN 9W 115V","500370","Motors & Fans","No",5],["150010079","3524387","MOTOR FAN 9W CLOCKWISE","500306","Motors & Fans","Yes",6],["150010080","3505331","RELAY START COMP 1/4 1/3 HP","500296","Electrical, Sensors & Relays","No",5],["150010251","3503580","HASP ROYAL 3D MACHINE","135180","Cabinet, Door & Hardware","No",2],["150010279","3517996","FITTING HOSE BARB 1/2BRB X1/2MP LF","135147","Tubing, Fittings & Valves","Yes",8],["150010287","3517993","NUT STANDARD 3/8 LL","135139","Fasteners & Mechanical","Yes",15],["150010289","3503512","SLEEVE STANDARD TUBE 3/8 LL","135137","Tubing, Fittings & Valves","No",26],["150010300","3517994","CONNECTOR 3/8MFLARE X1/2MNPT LL","135126","Tubing, Fittings & Valves","No",16],["150010303","3503571","CONNECTOR 1/4MFLARE X1/4MNPT LL","135123","Tubing, Fittings & Valves","Yes",3],["150010314","3503687","COUPLER 1/2 HOSE ID BARB X3/4 MNPT","135112","Tubing, Fittings & Valves","No",4],["150010420","3518022","FITTNG ASSY 1/2B EL SST","134984","Tubing, Fittings & Valves","No",7],["150010421","N/A","NOZZLE TIP ASSY REV3","134983","Tubing, Fittings & Valves","No",2],["150010454","3507781","PLUNGER ASSY HPR LOCK (CDS)","134922","Cabinet, Door & Hardware","No",1],["150010579","3523079","VALVE CHECK 1/2MP X 1/2 MP SS","134761","Tubing, Fittings & Valves","Yes",2],["150010584","3503360","MANIFOLD M4 FLOW REG. 12 PRODUCT","134756","Tubing, Fittings & Valves","Yes",2],["150010599","3517948","BALLAST GDM69 LIGHT 115V/208V SIGN","134741","Lighting & Ballasts","No",1],["150010629","3502622","DECAL VITA WATER REVIVE LINTAP 11/S","134708","Decals & Merchandising","No",18],["150010631","3502428","DECAL VITA WATER XXX LINTAP 11/SH","134706","Decals & Merchandising","No",35],["150010635","3502548","DECAL VITA WATER XXX LEV 6/SH","134702","Decals & Merchandising","No",14],["150010828","3507835","MOTOR AUGER ASSY SENSATION","134479","Motors & Fans","No",2],["150010829","3507788","MOTOR AGITATOR ASSY SENSATION","134478","Motors & Fans","No",1],["150010878","3503246","HANDLE 10B MARK 4 RED COMPLETE","134379","Cabinet, Door & Hardware","Yes",7],["150010884","3507858","CHUTE ICE COVER JORDAN PROGATE","134373","Cabinet, Door & Hardware","No",3],["150010963","3512514","CAPCITOR COMPRESR STRT FFU130","134278","Electrical, Sensors & Relays","No",8],["150011068","3518667","WIRE LED INPUT ASSEMBLY 36\"","134031","Electrical, Sensors & Relays","No",1],["150011073","3518724","TRANSFORMER GCG-10 EVAP. FAN","134023","Motors & Fans","No",3],["150011083","3518429","MOTOR EVAPORATOR FAN GCG-10","134010","Motors & Fans","No",5],["150011108","3518673","RETRACTOR DOOR RT/LT LD LGHT MODELS","133977","Cabinet, Door & Hardware","No",2],["150011116","3508198","CHUTE ICE ASSEMBLY SENSATION","133968","Cabinet, Door & Hardware","No",9],["150011147","3518699","LED MODULE (LAMP)DOOR 48\" LD LGHTNG","133934","Control Boards & Electronics","No",1],["150011158","3508210","DECAL MERCH PELLET ICE","133909","Decals & Merchandising","No",1],["150011218","3518708","BLADE FAN MOTOR EVAP 115V&220V/CE","133840","Motors & Fans","No",1],["150011288","3523027","RACK RK BIB 28\"W 2 SHELF/RISER PC","133762","Cabinet, Door & Hardware","Yes",11],["150011289","3523080","RISER SPACER 28\" W POWDER COATED","133761","Cabinet, Door & Hardware","Yes",3],["150011353","3512443","KIT ELEC CABLE FLEX PSM/SHELF AGIT.","133633","Electrical, Sensors & Relays","Yes",14],["150011378","3523104","TUBING TYGON S3 B-44-4X1/4X7/16 50'","133600","Tubing, Fittings & Valves","Yes",100],["150011382","3523013","TUBING TYGON S3 B-44-4X3/8X5/8 100'","133596","Tubing, Fittings & Valves","No",250],["150011383","3523101","TUBING TYGON S3 B-44-4X3/8X5/8 50FT","133595","Tubing, Fittings & Valves","No",134],["150011384","3523034","TUBING TYGON S3 B-44-4X3/8X5/8 25FT","133594","Tubing, Fittings & Valves","No",50],["150011420","3518633","LOCK HASP KIT SINGLE DOOR SS","133412","Cabinet, Door & Hardware","No",1],["150011470","3518689","CORD PWR DOOR KIT BTM RH 76\"","133360","Electrical, Sensors & Relays","No",1],["150011573","3512446","KIT COIN CHUTE CIR VENDER SP","133219","Cabinet, Door & Hardware","Yes",1],["150011589","3508245","SHROUD MOLDED NOZZLE","133191","Tubing, Fittings & Valves","No",2],["150011602","3519193","LED DRIVER (BALLAST) LD LIGHTING","133177","Lighting & Ballasts","No",2],["150011741","3502339","DECAL SHEET MVU 24 FLAVOR SONIC","133001","Decals & Merchandising","No",4],["150011840","N/A","BULB F40/AS/ECO/2P-T12 6500K 18/PK","132847","Lighting & Ballasts","No",5],["150011862","3508182","PANEL ID ASSY EZ-FILL ASSY","132820","Cabinet, Door & Hardware","No",1],["150011867","3508204","BOARD PC ASSY MERCH LED P/S","132813","Control Boards & Electronics","No",1],["150011908","3522952","GASKET SEALING FRONT GRID BLACK","132754","Cabinet, Door & Hardware","No",1],["150011919","3508289","TUBE SILICONE-.25ID X 36.0 LG","132739","Tubing, Fittings & Valves","No",1],["150012027","3508202","BOARD PC ASY MLK DISP DOOR BD MMJ","132597","Control Boards & Electronics","No",1],["150012079","3519196","COMPONENT KIT G319 COMPRESSOR","132515","Refrigeration & Compressors","No",5],["150012229","3519169","KIT START COMPONENT R134A 115V 60HZ","132263","Other Parts & Kits","No",1],["150012361","3503520","BRACKET KIT ICE LEVER SIDE RESTRAIN","132080","Cabinet, Door & Hardware","No",1],["150012507","3513273","FAN G6-CB MOTOR INNER","131891","Motors & Fans","Yes",4],["150012510","3518417","MOTOR EVAP. FAN 115V &115V HC R-290","131888","Motors & Fans","Yes",6],["150012592","3518336","CORD DR 48\"&BUSHING ASY TOP HUNG DR","131778","Electrical, Sensors & Relays","No",4],["150012598","3508004","CABLE USB FREESTYLE","131771","Electrical, Sensors & Relays","No",2],["150012625","3503649","KIT AIRGAP TRU-GAP","131738","Other Parts & Kits","No",10],["150012636","3522961","HANDLE KIT GDM-03/06 BLACK","131726","Cabinet, Door & Hardware","No",3],["150012647","3518411","GASKET DOOR G319 UL V10","131715","Cabinet, Door & Hardware","No",1],["150012685","3508043","KIT RETROFIT PUMP DECK WTR REG.","131658","Other Parts & Kits","No",1],["150012694","3502232","DECAL SHEET VTT MULTI-FLAVOR 21/SH","131644","Decals & Merchandising","No",88],["150012725","3518382","MODULE BV4 LED POWER ASSY","131613","Control Boards & Electronics","No",2],["150012732","3502303","DECAL SHEET MVU BACK SM. 35 FLVR","131606","Decals & Merchandising","No",7],["150012733","3502318","DECAL SHEET MVU FRONT LRG. 35 FLVR","131605","Decals & Merchandising","No",3],["150012747","3513296","BOARD CONTROL KO-G3 CV","131591","Control Boards & Electronics","No",5],["150012810","3518353","TUBING 5LN 1-3/8 2-1/2 2-1/2 INSUL","131524","Tubing, Fittings & Valves","No",75],["150012817","3502401","DECAL GOLD PEAK RASP LINTAP 11/SH","131516","Decals & Merchandising","No",60],["150012818","3508008","TUBE KIT DISP. SOL TO SPHD FTG","131515","Tubing, Fittings & Valves","No",2],["150012912","3518342","HINGE VRD21 SELF CLOSING DOOR","131365","Cabinet, Door & Hardware","No",2],["150012929","3502250","DECAL FUZE UNSWT LEV 6/SH","131336","Decals & Merchandising","No",1],["150012943","3502285","DECAL FUZE SWT LEV 6/SH","131322","Decals & Merchandising","No",12],["150012949","3502313","DECAL FUZE RSB LINTAP 11/SH","131316","Decals & Merchandising","No",48],["150012956","3502395","DECAL FUZE RSPBY LEV 6/SH","131309","Decals & Merchandising","No",31],["150013025","3502297","DECAL FUZE SWEET LEV SF1 LT","131142","Decals & Merchandising","No",1],["150013086","3522917","SUBASSY SMS SINGLE HEAD LESS LABEL","131077","Other Parts & Kits","No",3],["150013104","3508007","HYDRAULIC GS2 NNS SINGLE ELECT ASY","131059","Tubing, Fittings & Valves","No",5],["150013185","3518401","DOOR GDM26 EMLD RH BLK FRAME","130939","Cabinet, Door & Hardware","No",1],["150013472","3503068","SCREW SHUT-OFF WHITE OVER-MOLDED","130468","Fasteners & Mechanical","No",1],["150013492","3517902","MOTOR G-7S FAN (INNER & OUTER)","130439","Motors & Fans","No",1],["150013771","3512863","KIT RTD QPM V-2","130088","Other Parts & Kits","No",24],["150013773","3512867","KIT NNS QPM V-2","130086","Other Parts & Kits","No",13],["150013879","3507985","SOLENOID ASSY IBD SHORT LINK","129832","Tubing, Fittings & Valves","No",4],["150013892","3517889","STEM & O-RING ASSEMBLY (SCHROEDER)","129812","Tubing, Fittings & Valves","No",17],["150013925","3503172","BLADE CUTTER TUBING PLASTIC 5/PK","129753","Tubing, Fittings & Valves","No",16],["150013926","3502932","CUTTER TUBING PLASTIC SILVER","129752","Tubing, Fittings & Valves","No",10],["150013960","3508067","VALVE EASYFILL LEV 4.5","129717","Tubing, Fittings & Valves","No",4],["150014005","3517898","FITTING ASSY OUTLET","129645","Tubing, Fittings & Valves","No",2],["150014037","3508116","VALVE ASSEMBLY SOLENOID 120V ULTRA","129587","Other Parts & Kits","No",19],["150014047","3517926","HANDLE KIT DR PULL HANDLE OPTION","129575","Cabinet, Door & Hardware","No",4],["150014050","3523727","DRIVER LED VR43 BALLAST","129572","Lighting & Ballasts","No",3],["150014074","N/A","KIT RTD SEQ BLISTER","129536","Other Parts & Kits","No",1],["150014075","3512906","KIT RTD SEQ SHELF BOARD","129535","Control Boards & Electronics","No",1],["150014084","3512739","PULLEY BV4 Y DRIVE ASSY","129523","Fasteners & Mechanical","No",1],["150014122","3523781","KIT REPAIR REGULATOR 2\" BALL/SCKT","129466","Tubing, Fittings & Valves","No",12],["150014190","3508113","ADAPTOR KIT MERC 30 MANIT","129374","Other Parts & Kits","No",1],["150014216","N/A","LATCH STRIKE ASSY WG3 CHAM ADA","129348","Cabinet, Door & Hardware","No",1],["150014224","3512898","KIT FS LOGO PININFARINA","129339","Decals & Merchandising","No",5],["150014225","3512874","KIT FS LOGO COCA-COLA","129338","Decals & Merchandising","No",4],["150014258","3508107","STRIKER GS1 DOOR SWITCH","129292","Electrical, Sensors & Relays","No",11],["150014262","3523766","DRIVER LED BALLAST","129283","Lighting & Ballasts","No",1],["150014337","3503177","SHROUD GS1 DOOR SWITCH LWR DOOR","129183","Electrical, Sensors & Relays","No",1],["150014347","3503188","PLATE BUTTERFLY 5-HOLE LT 14 BTN","129173","Fasteners & Mechanical","No",3],["150014419","3518216","LOCK KIT RATCHET TOP HUNG DOOR","129036","Cabinet, Door & Hardware","No",9],["150014422","3513384","MOTOR EVAP FAN ASSY RVV 115V","129033","Motors & Fans","No",3],["150014441","3508088","LATCH GS2 LOWER/UPPER DOOR","129012","Cabinet, Door & Hardware","No",20],["150014466","3523785","HARNESS NNS HYDRAULIC","128929","Electrical, Sensors & Relays","No",7],["150014467","3508124","HARNESS ELEC & HYDRAULIC BTM SHELF","128928","Electrical, Sensors & Relays","No",3],["150014468","3508122","HARNESS ELEC & HYDRAULIC MDLE SHELF","128927","Electrical, Sensors & Relays","No",2],["150014484","3508133","PLUG FS DRAIN ICE BIN","128899","Tubing, Fittings & Valves","No",5],["150014579","3503150","UBEND 1/2\" 1/2\" 1/2\" BARB","128761","Tubing, Fittings & Valves","No",5],["150014586","3513415","BUTTON SELECT RY 3D VIS SILVER","128754","Fasteners & Mechanical","No",3],["150014628","3508144","KIT 120V VALVE AND LIT","128565","Tubing, Fittings & Valves","No",2],["150014745","3507823","PROBE KIT ASY TEMP&DRY PLUG 10.5","128419","Electrical, Sensors & Relays","No",3],["150014807","3507918","HOOD GS2 COVER UIM","128330","Cabinet, Door & Hardware","No",1],["150014902","3502957","ORING GS1 DRIP TRAY","128032","Tubing, Fittings & Valves","No",6],["150014931","3518151","LED MODULE","127962","Lighting & Ballasts","No",5],["150014959","3517777","SYSTEM 7CLM CARTRIDGE QC71 SINGLE","127930","Filtration & Sanitization","No",1],["150015035","3517778","UBEND 2 1/2\"BARB X 3/8\"BARB SS","127796","Tubing, Fittings & Valves","No",7],["150015095","3502288","DECAL SEAG TONIC LINTAP 11/SH","127690","Decals & Merchandising","No",59],["150015155","3503170","MOTOR EVAP FAN RETRO","127547","Motors & Fans","No",1],["150015211","3507953","KIT FAUCET SEALS ULTRA 2 SEALS","127447","Tubing, Fittings & Valves","No",23],["150016095","3513017","KIT PIEZO CHUTE SENSOR ASSY","126531","Electrical, Sensors & Relays","No",3],["150016463","3517628","COMPONENT KIT COMPRESSOR VRD43","126104","Refrigeration & Compressors","No",1],["150016573","3507851","SWITCH MICRO-L ON/M-ON 05A 2","125921","Electrical, Sensors & Relays","No",2],["150016587","3507949","VALVE KIT UNIVERSAL","125905","Tubing, Fittings & Valves","No",3],["150016588","3512837","HARNESS CAINET EVAP FAN RELAY","125904","Motors & Fans","No",3],["150016659","3503102","PLUG ACCESS LOCKING W/FLANGE","125824","Tubing, Fittings & Valves","No",1],["150016665","3502819","INPUT MODULE #2 FLOW REG. MARK 4","125815","Control Boards & Electronics","No",12],["150016666","3502799","INPUT MODULE #1 FLOW REG. MARK 4","125814","Control Boards & Electronics","No",5],["150016679","3507946","SPIDER GS2 ICE BIN DRAIN","125795","Tubing, Fittings & Valves","No",2],["150016759","N/A","CONTROL BV4 DEFROST INVENSYS","125671","Control Boards & Electronics","No",2],["150016760","3517679","GASKET DOOR MAGNETIC NWDG","125670","Cabinet, Door & Hardware","No",1],["150016770","3502277","DECAL HAWAIIAN PUNCH LEV 6/SH","125659","Decals & Merchandising","No",6],["150016805","3507797","ORING GS2 HDW DRIP TRAY","125602","Tubing, Fittings & Valves","No",12],["150016821","3507595","LATCH GS2 SPRING ASSY","125583","Cabinet, Door & Hardware","No",2],["150016822","3507570","SWITCH GS2 DOOR ASSY","125582","Electrical, Sensors & Relays","No",2],["150016956","3507567","CABLE GS2 PSM-PRODUCT/AGITATION","125348","Electrical, Sensors & Relays","No",15],["150016958","3507581","CABLE GS2 PSM-SHELF PRIMARY STAT","125345","Electrical, Sensors & Relays","No",3],["150016962","3507583","KIT REPLACE MCGILL 100S","125340","Other Parts & Kits","No",1],["150016973","3507626","CABLE GS2 PSM-DOOR SWITCH","125326","Electrical, Sensors & Relays","No",5],["150016974","3507563","CABLE ETHERNET BULGIN IP68 TO RJ45","125325","Electrical, Sensors & Relays","No",1],["150016975","3523543","HARNESS PSM FCM PRIMARY CREW SERVE","125324","Other Parts & Kits","No",2],["150016976","3507360","HARNESS CREW SERVE PSM NNS SINGLE","125323","Electrical, Sensors & Relays","No",3],["150016978","3507572","FAN GS2 CABLE UPPER CABINET","125321","Motors & Fans","No",2],["150016987","3507630","COVER DRIP SHELF","125312","Cabinet, Door & Hardware","No",4],["150017033","N/A","KIT RTD PSM GS2","125239","Other Parts & Kits","No",1],["150017065","3502322","DECAL LEV SEAG GINGERALE 6/SH","125182","Decals & Merchandising","No",12],["150017066","3502209","DECAL LNT SEAG GINGERALE 11/SH","125181","Decals & Merchandising","No",61],["150017067","3502213","DECAL SF1/UF1 SEAG GINGERALE 7/SH","125180","Decals & Merchandising","No",4],["150017090","3507585","TUBING 5LN 1-3/8 2-1/2 2-1/2 BLK","125156","Tubing, Fittings & Valves","No",430],["150017121","3517264","TUBING FS 16LN 14-3/8 2-1/2 RE","125124","Tubing, Fittings & Valves","No",2836],["150017124","3507614","TUBING FS 16LN 13-3/8 3-1/2BLK RED","125121","Tubing, Fittings & Valves","No",500],["150017130","3507589","TUBING FS 14LN 12-1/4 2-3/8 RED","125115","Tubing, Fittings & Valves","No",386],["150017134","3507602","TUBING FS BNDL 14LN 3/8 BLK BRAIDED","125111","Tubing, Fittings & Valves","No",300],["150017155","3507603","TUBING FS BNDL 12LN 3/8 BLK","125087","Tubing, Fittings & Valves","No",10],["150017161","3507590","FAUCET AY GRAVITY W/HOSE FIT","125081","Tubing, Fittings & Valves","No",1],["150017187","3517234","TUBING FS BNDL 4LN 3/8","125054","Tubing, Fittings & Valves","No",467],["150017189","3507592","TUBING FS510ID X .675OD 100FT BLK","125046","Tubing, Fittings & Valves","No",453],["150017190","3507649","TUBING FS510IDX.675OD 300FT RL","125045","Tubing, Fittings & Valves","No",200],["150017192","3507564","TUBING FS 380ID X.5350D 100FT BLK","125043","Tubing, Fittings & Valves","No",70],["150017193","3507625","TUBING FS .380IDX.535OD 300FT RL","125042","Tubing, Fittings & Valves","No",3370],["150017194","3507624","TUBING FS .380IDX.535OD 100FT RL","125041","Tubing, Fittings & Valves","No",151],["150017195","3507654","TUBING FS.265IDX.420OD 500FT RL","125040","Tubing, Fittings & Valves","No",3776],["150017196","3507576","TUBING FS.265IDX.420OD 100FT RL","125039","Tubing, Fittings & Valves","No",311],["150017318","3507519","TUBING DRAIN NSUL 1\" X 6' CORR","124859","Tubing, Fittings & Valves","No",3],["150017319","3507476","TUBING DRAIN INSUL 3/4 X 6' CORR","124858","Tubing, Fittings & Valves","No",3],["150017329","3507471","NUT HEX.438-20-NKL PLD","124848","Fasteners & Mechanical","No",4],["150017397","3513093","PIN LOCK BAR SPACER BV3 RBO3","124753","Cabinet, Door & Hardware","No",3],["150017437","3523515","CONDENSER EVAP FAN MOTOR G319 V10","124704","Motors & Fans","No",2],["150017483","3517258","ROLLER ASY DOOR TOP HUNG DR","124654","Cabinet, Door & Hardware","No",8],["150017485","N/A","KIT PREVENTIVE MAINT. (ULTRA-2)","124652","Other Parts & Kits","No",2],["150017503","3517319","INLET KIT ELBOW REPLACEMENT SS","124628","Tubing, Fittings & Valves","No",2],["150017507","3507458","SWITCH DOOR","124624","Electrical, Sensors & Relays","No",27],["150017508","3507491","PROBE CARB ASY","124623","Electrical, Sensors & Relays","No",7],["150017698","N/A","SEAT ARMATURE WATER FFV","124355","Tubing, Fittings & Valves","No",2],["150017752","3503127","PLATE BUTTERFLY 5-HOLE RT 14 BTN","124273","Fasteners & Mechanical","No",5],["150017829","3507472","BUSHING AUGER-COOLING DRUM ULTRA2","124100","Fasteners & Mechanical","No",23],["150017883","3507512","ELBOW AIR SENSOR ASSY","124013","Electrical, Sensors & Relays","No",8],["150017918","3507478","TUBING DRAIN 1X1 1/4 CORR GREY 25FT","123963","Tubing, Fittings & Valves","No",38],["150017919","3507550","TUBING DRAIN 3/4 X 1 CORR GREY 25FT","123962","Tubing, Fittings & Valves","No",103],["150017967","3507525","KIT DRAIN FITTING TEA TOWER","123835","Tubing, Fittings & Valves","No",5],["150017985","3507514","PANEL ASSY IB MVU","123750","Cabinet, Door & Hardware","No",1],["150018107","3507704","ELBOW BRB 1/2\" X 3/8\" BRB SS","123518","Tubing, Fittings & Valves","No",4],["150018142","3503120","SCREW UPPER NOZZLE 6-32 X 1/2 SS","123478","Fasteners & Mechanical","No",5],["150018143","3503128","SCREW DRAWER 10-32 X 3/8 SS","123477","Fasteners & Mechanical","No",30],["150018146","3517522","REGULATOR FS WATER PRESSURE 50PSI","123473","Tubing, Fittings & Valves","No",11],["150018163","3523572","DOOR DOUBLE ASSEMBLY","123445","Cabinet, Door & Hardware","No",68],["150018164","3523602","DOOR SINGLE ASSEMBLY","123444","Cabinet, Door & Hardware","No",68],["150018320","3517526","LAMPHOLDER UPPER SPRINGLOADED SIGN","123200","Lighting & Ballasts","No",5],["150018324","3511730","KIT ICE YOKE PIN AND COTTER","123195","Fasteners & Mechanical","No",13],["150018380","3507724","VALVE ASY W/FLOW CONTROL","123115","Tubing, Fittings & Valves","No",1],["150018383","3507753","CUP FAUCET SEAT SILICONE","123110","Tubing, Fittings & Valves","No",1],["150018386","3507727","CLAMP HOSE-SNAP TYPE.59/.66 ID","123107","Tubing, Fittings & Valves","No",8],["150018400","3502576","DECAL GOLD PEAK UNSWT TEA VTT EA","123085","Decals & Merchandising","No",1],["150018401","3502506","DECAL GOLD PEAK SWT TEA VTT EA","123084","Decals & Merchandising","No",1],["150018426","3517445","DRIER COMPRESSOR 115V/230V","123034","Refrigeration & Compressors","No",2],["150018459","N/A","KIT RTD PSM ASSY","122981","Electrical, Sensors & Relays","No",1],["150018460","3511579","KIT RTD FCM V2","122977","Electrical, Sensors & Relays","No",18],["150018471","3507725","SEAL FOAM AGITATOR MOTOR SHAFT","122957","Motors & Fans","No",5],["150018477","N/A","CABLE NNS BUBBLE DETECT","122949","Electrical, Sensors & Relays","No",1],["150018478","3507731","VALVE PLUNGER NNS ASSY FS","122946","Tubing, Fittings & Valves","No",20],["150018479","3507715","SENSOR ICE & ADJUSTER BLOCK ASSY FS","122945","Electrical, Sensors & Relays","No",1],["150018489","3507698","YOKE ICE GATE","122934","Cabinet, Door & Hardware","No",1],["150018491","3507746","PIN COTTER","122932","Fasteners & Mechanical","No",14],["150018494","3507743","DISCONNECT QUICK BARBED FS","122929","Tubing, Fittings & Valves","No",5],["150018495","3507703","ELBOW (3)","122928","Tubing, Fittings & Valves","No",3],["150018498","3523347","SHUTOFF (3)","122925","Tubing, Fittings & Valves","No",2],["150018506","3503408","LEVER NNS ASSY","122909","Cabinet, Door & Hardware","No",12],["150018508","3507677","RAIL AGITATION DRAWERS","122907","Cabinet, Door & Hardware","No",4],["150018512","3506453","BRACKET DRAWER RAIL MOUNT LEFT","122902","Cabinet, Door & Hardware","No",1],["150018513","3506418","BRACKET DRAWER RAIL MOUNT RIGHT","122901","Cabinet, Door & Hardware","No",1],["150018520","3506416","TANK CARBONATOR ASSY COMPLETE","122887","Tubing, Fittings & Valves","No",2],["150018521","3506413","VALVE RELIEF 3/8\" FS","122886","Tubing, Fittings & Valves","No",1],["150018522","3506392","CONNECTOR HFCS FCM TO NOZZLE ASY","122885","Tubing, Fittings & Valves","No",2],["150018525","3523293","HARNESS PSM MAIN TO AGIT MTR DC/CAN","122881","Electrical, Sensors & Relays","No",8],["150018526","3506383","HARNESS PSM MAIN TO NNS","122880","Electrical, Sensors & Relays","No",9],["150018529","3506379","HARNESS PSM MAIN TO FCMS","122877","Electrical, Sensors & Relays","No",7],["150018533","3506393","PSM GS1 ASSEMBLY FAN","122866","Motors & Fans","No",2],["10258","N/A","GENERAL INDUSTRIAL SUPPLIES","10258","Supplies & Tools","No",0],["150026633","3501011","BATTERY 9V","105421","Supplies & Tools","No",0],["150002239","3515965","SILICONE SPRAY FOOD GRADE 10 OZ CAN","1066362","Supplies & Tools","No",0],["150001694","3506227","BRUSH COLDPLATE SINGLE STEM","1067624","Supplies & Tools","No",0],["1070721","N/A","SUPPLY ITEM #1070721 (verify description)","1070721","Supplies & Tools","No",0],["1071031","N/A","CHANGER,MARS,5-TUBE,MD 7512I","1071031","Supplies & Tools","No",0],["150033816","3501354","FOAM INSUL. MINIMAL EXPANDING 12 OZ","10944","Supplies & Tools","No",0],["150033776","3501494","TAPE ELECTRICAL 3/4X66FT RL","11142","Supplies & Tools","No",0],["150023188","3505700","TUBING  DRAIN  3/4 X 1  CORRUGATED","114028","Supplies & Tools","No",0],["150022749","3501268","HASP ABLOY SIDE MTG COVERED PADLOCK","115217","Supplies & Tools","No",0],["150033654","3507116","SEPARATOR SYRUP/WATER SF1/UF1","11577","Supplies & Tools","No",0],["118118","N/A","CHANGER,6-TUBE,REBUILT","118118","Supplies & Tools","No",0],["150020952","3507201","SEPARATOR SYRUP BEVA MVU V2","118539","Supplies & Tools","No",0],["150033587","3506924","SEPARATOR SYRUP/WATER FFV","11894","Supplies & Tools","No",0],["150020571","3517644","SEPARATOR SYRUP TAPRITE BARGUNS","119174","Supplies & Tools","No",0],["150020388","3516969","TOOL SHUT OFF","119455","Supplies & Tools","No",0],["121626","N/A","SUPPLY ITEM #121626 (verify description)","121626","Supplies & Tools","No",0],["122079","N/A","SUPPLY ITEM #122079 (verify description)","122079","Supplies & Tools","No",0],["150018591","3523343","VALVE SHUTOFF 1/2IN BARB GRAY","122795","Supplies & Tools","No",0],["150018357","3511722","CUP RATIO HY.4.75:1","123139","Supplies & Tools","No",0],["128013","N/A","SUPPLY ITEM #128013 (verify description)","128013","Supplies & Tools","No",0],["133140","N/A","SUPPLY ITEM #133140 (verify description)","133140","Supplies & Tools","No",0],["150011532","3503238","CLEANER SPRAY GLS/PLASTIC BFL 19 OZ","133272","Supplies & Tools","No",0],["133846","N/A","SUPPLY ITEM #133846 (verify description)","133846","Supplies & Tools","No",0],["150010924","3503689","EVACUATOR BIB  ASSY","134322","Supplies & Tools","No",0],["150057201","3503715","GUN DRAIN CLEARING FOR USE WITH 3/8","143865","Supplies & Tools","No",0],["150059085","3503716","LEAD TEST  WITH ALLIGATOR CLIPS","144392","Supplies & Tools","No",0],["15792","N/A","PREC - PRECISION INDUSTRIES","15792","Supplies & Tools","No",0],["150032471","3504189","TIE CABLE 11IN SCREW MOUNT 100/BG","15804","Supplies & Tools","No",0],["150032458","3513536","MANIFOLD KIT 5 PORT","15887","Supplies & Tools","No",0],["150032405","3504121","TAPE TEFLON WHITE 1/2 X 520 IN PER","16115","Supplies & Tools","No",0],["150032300","3504315","BRUSH VALVE NOZZLE","16586","Supplies & Tools","No",0],["150032210","3509698","SEPARATOR SYRUP VALVE LEV 3.0 OZ","17012","Supplies & Tools","No",0],["150032127","3524009","CLAMP STEPLESS 18.5MM .675 TUBE  25","17489","Supplies & Tools","No",0],["150031494","3524052","VALVE  SHUTOFF 1/4BARB GRAY","19905","Supplies & Tools","No",0],["150030961","3504316","TERMINAL I CLSEDEND 22 14 100B CONN","21149","Supplies & Tools","No",0],["150030960","3504371","TERMINAL I CLSDEND 16/10 50/BX","21150","Supplies & Tools","No",0],["150030940","3524217","VALVE SHUT OFF 3/8IN BARB","21191","Supplies & Tools","No",0],["150030382","3524279","TOOL INSERTION QUALITY SEAL","23429","Supplies & Tools","No",0],["150030273","3524257","CUTTER TUBING PLASTIC  REPLACEMENT","23680","Supplies & Tools","No",0],["150030124","3524271","BLADE  FOR CCP 23680 ONLY","24053","Supplies & Tools","No",0],["150030119","3503965","COMB FINCOMB METAL FIN","24064","Supplies & Tools","No",0],["24186","N/A","SUPPLY ITEM #24186 (verify description)","24186","Supplies & Tools","No",0],["150028699","3504731","SEPARATOR SYRUP  TWIST LOCK","27883","Supplies & Tools","No",0],["150028607","3524301","BRUSH CLEANING ICE CHUTE ABS","28076","Supplies & Tools","No",0],["150027833","3504865","PREVENTER BACKFLOW 3/8 ASE1022","29573","Supplies & Tools","No",0],["150008839","3505157","BRUSH CONDENSER","506025","Supplies & Tools","No",0],["150008486","3505202","CLEANER COIL DIRT/GREASE  BLASTER 1","507839","Supplies & Tools","No",0],["150008287","3505239","TOWEL HAND SCRUBS CLEANER 10.5 X 12","508636","Supplies & Tools","No",0],["150007634","3504915","LUBRICANT DOW MOLYKOTE 111 5.3 OZ","511373","Supplies & Tools","No",0]];
 const EMBEDDED_PICS={};
@@ -91,33 +137,77 @@ function card(p,sc,edit){const d=document.createElement('div');d.appendChild(pic
   [[h?'📷 Replace photo':'📷 Add photo',()=>pickPhoto(p)]].concat(h?[['⬇ Save as file',()=>dlPhoto(p)],['🗑 Remove',()=>rmPhoto(p)]]:[]).forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;ac.appendChild(b)});d.appendChild(ac)}
  [['Part No',p.no],['New CCP',p.ccp],['Old Mat',p.old]].forEach(([l,v])=>{const b=document.createElement('div');b.className='bcb';
   if(!v||v=='N/A'||v=='nan'){b.innerHTML='<b style="font-size:13px;color:#789">'+l+':  N/A</b>'}else b.appendChild(barcode(v,sc,l));d.appendChild(b)});return d}
-// ---------- 3D
-const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(devicePixelRatio);R.setSize(innerWidth,innerHeight);R.domElement.className='m';document.body.prepend(R.domElement);
-const S=new THREE.Scene();S.background=new THREE.Color(0xdfe6ec);const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
-S.add(new THREE.AmbientLight(0xffffff,.85));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(5,12,10);S.add(dl);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,19.2),new THREE.MeshLambertMaterial({color:0xcdd2d6}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,8.4);S.add(floor);
+// ---------- 3D (Studio 3D PBR + Classic Toggle)
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;
+R.domElement.className='m';document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0b111a);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
+const shopEnvTex=(window.VIC3DPro&&window.VIC3DPro.textures)?window.VIC3DPro.textures.studioEnvMap(R,{bg:0x0f172a}):null;
+S.environment=shopEnvTex;
+
+const ambLight=new THREE.AmbientLight(0xe2e8f0,.55);S.add(ambLight);
+const hemiLight=new THREE.HemisphereLight(0xf8fafc,0x1e293b,.6);hemiLight.position.set(0,12,8);S.add(hemiLight);
+const dl=new THREE.DirectionalLight(0xfff8ee,.95);dl.position.set(8,16,14);
+dl.castShadow=true;dl.shadow.mapSize.width=2048;dl.shadow.mapSize.height=2048;dl.shadow.bias=-0.0004;
+dl.shadow.camera.left=-20;dl.shadow.camera.right=20;dl.shadow.camera.top=18;dl.shadow.camera.bottom=-14;dl.shadow.camera.near=1;dl.shadow.camera.far=48;
+S.add(dl);
+const rimLight=new THREE.DirectionalLight(0x93c5fd,.42);rimLight.position.set(-12,10,-8);S.add(rimLight);
+
+// Overhead Industrial LED High-Bay Light Fixtures
+const bayLightGroup=new THREE.Group();
+const bayHousingMat=new THREE.MeshStandardMaterial({color:0x334155,metalness:.75,roughness:.35});
+const bayLensMat=new THREE.MeshBasicMaterial({color:0xe0f2fe});
+[-10,-3.3,3.3,10].forEach(bx=>{
+  [1.6,7.4,13.2].forEach(bz=>{
+    const h=new THREE.Mesh(new THREE.BoxGeometry(1.9,.08,.34),bayHousingMat);h.position.set(bx,3.92,bz);bayLightGroup.add(h);
+    const l=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.24),bayLensMat);l.rotation.x=Math.PI/2;l.position.set(bx,3.875,bz);bayLightGroup.add(l);
+  });
+});
+S.add(bayLightGroup);
+
+const epoxyTex=(window.VIC3DPro&&window.VIC3DPro.textures)?window.VIC3DPro.textures.shopEpoxyFloor(12,7):null;
+const floorMatPro=new THREE.MeshStandardMaterial({color:0x4b5563,map:epoxyTex?epoxyTex.map:null,bumpMap:epoxyTex?epoxyTex.bumpMap:null,bumpScale:.012,roughness:.44,metalness:.22});
+const floorMatClassic=new THREE.MeshLambertMaterial({color:0xcdd2d6});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,19.2),floorMatPro);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,8.4);floor.receiveShadow=true;S.add(floor);
 const gp=[];for(let x=-17;x<=17;x+=2)gp.push(x,0,-1.2,x,0,18);for(let z=-1.2;z<=18.01;z+=2)gp.push(-17,0,z,17,0,z);
-const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));const grid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0xb4bdc4}));grid.position.y=.01;S.add(grid);
-// walls face inward and are single-sided, so a wall disappears automatically when the camera is outside it
-const wm=new THREE.MeshLambertMaterial({color:0xaab7c2});
-function mkWall(w,x,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,4),wm);m.position.set(x,2,z);m.rotation.y=ry;S.add(m)}
+const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));
+const gridMat=new THREE.LineBasicMaterial({color:0x334155,transparent:true,opacity:.45});
+const grid=new THREE.LineSegments(gg,gridMat);grid.position.y=.01;S.add(grid);
+// walls face inward and are single-sided, so a wall disappears automatically when the camera is outside it (or via X-Ray toggle)
+const wmPro=new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.75,metalness:.08});
+const wmClassic=new THREE.MeshLambertMaterial({color:0xaab7c2});
+const shopWalls=[];
+function mkWall(w,x,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,4),wmPro);m.position.set(x,2,z);m.rotation.y=ry;m.receiveShadow=true;S.add(m);shopWalls.push(m)}
 mkWall(34,0,-1.2,0);mkWall(34,0,18,Math.PI);mkWall(19.2,-17,8.4,Math.PI/2);mkWall(19.2,17,8.4,-Math.PI/2);
 const W=3.48,D=.7,LV=.46,BASE=.12,H=BASE+5*LV+.05;
-const steel=new THREE.MeshLambertMaterial({color:0x4c5a66}),plank=new THREE.MeshLambertMaterial({color:0x7d8d9b}),dim=new THREE.MeshLambertMaterial({color:0xb9c0c6});
-const upG=new THREE.BoxGeometry(.06,H,.06),plG=new THREE.BoxGeometry(W,.04,D),bG=new THREE.BoxGeometry(.5,.3,.6),lG=new THREE.PlaneGeometry(.46,.23),tG=new THREE.PlaneGeometry(.44,.54),dark=new THREE.MeshBasicMaterial({color:0x20262b});
-const catMat={};cats.forEach(c=>catMat[c]=new THREE.MeshLambertMaterial({color:col[c]}));
+const brushedTex=(window.VIC3DPro&&window.VIC3DPro.textures)?window.VIC3DPro.textures.brushedMetal():null;
+const steel=new THREE.MeshStandardMaterial({color:0x334155,map:brushedTex,roughness:.36,metalness:.82});
+const plank=new THREE.MeshStandardMaterial({color:0x64748b,map:brushedTex,roughness:.44,metalness:.65});
+const dim=new THREE.MeshStandardMaterial({color:0x475569,roughness:.75,metalness:.1,transparent:true,opacity:.42});
+const upG=new THREE.BoxGeometry(.06,H,.06),plG=new THREE.BoxGeometry(W,.04,D),bG=new THREE.BoxGeometry(.5,.3,.6),lG=new THREE.PlaneGeometry(.46,.23),tG=new THREE.PlaneGeometry(.44,.54),dark=new THREE.MeshStandardMaterial({color:0x111827,roughness:.6,metalness:.2});
+const catMat={};cats.forEach(c=>catMat[c]=new THREE.MeshStandardMaterial({color:col[c],roughness:.38,metalness:.18}));
+const heatMats={
+  ok:new THREE.MeshStandardMaterial({color:0x10b981,emissive:0x065f46,emissiveIntensity:.35,roughness:.35,metalness:.15}),
+  low:new THREE.MeshStandardMaterial({color:0xf59e0b,emissive:0x92400e,emissiveIntensity:.45,roughness:.35,metalness:.15}),
+  empty:new THREE.MeshStandardMaterial({color:0xef4444,emissive:0x991b1b,emissiveIntensity:.58,roughness:.32,metalness:.15})
+};
+const pickMat=new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0xef4444,emissiveIntensity:.85,roughness:.25,metalness:.2});
 function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)}
 const bodies=[];let ui=0;
 units.forEach((u,k)=>{const g=new THREE.Group();g.position.set((k%6-2.5)*(W+.45),0,Math.floor(k/6)*4.4);S.add(g);const fl=new THREE.Mesh(new THREE.PlaneGeometry(W+.5,2.6),new THREE.MeshBasicMaterial({color:col[u.cat],transparent:true,opacity:.4}));fl.rotation.x=-Math.PI/2;fl.position.set(g.position.x,.025,g.position.z+1.1);fl.visible=false;S.add(fl);u.fl=fl;u.gx=g.position.x;u.gz=g.position.z;
- [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const m=new THREE.Mesh(upG,steel);m.position.set(a*W/2,H/2,b*(D/2-.04));g.add(m)});
- for(let i=0;i<6;i++){const m=new THREE.Mesh(plG,plank);m.position.y=BASE+i*LV;g.add(m)}
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const m=new THREE.Mesh(upG,steel);m.position.set(a*W/2,H/2,b*(D/2-.04));m.castShadow=true;m.receiveShadow=true;g.add(m)});
+ for(let i=0;i<6;i++){const m=new THREE.Mesh(plG,plank);m.position.y=BASE+i*LV;m.castShadow=true;m.receiveShadow=true;g.add(m)}
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(W,.5),new THREE.MeshBasicMaterial({map:tex(512,74,c=>{c.fillStyle=col[u.cat];c.fillRect(0,0,512,74);c.fillStyle='#fff';c.font='bold 30px Arial';c.textAlign='center';c.shadowColor='#000';c.shadowBlur=4;c.fillText('U'+(k+1)+' · '+u.cat+(u.of>1?' ('+u.part+'/'+u.of+')':''),256,48)})}));sg.position.set(0,H+.3,D/2);g.add(sg);
  u.items.forEach((p,i)=>{const r=Math.floor(i/6),c=i%6,lv=4-r;p.loc='U'+(k+1)+'-S'+(r+1)+'-B'+(c+1);p.unit=k;
-  const x=-1.4+c*.56,y=BASE+lv*LV+.17;const b=new THREE.Mesh(bG,catMat[u.cat]);b.position.set(x,y,0);b.userData.p=p;g.add(b);bodies.push(b);p.body=b;
+  const x=-1.4+c*.56,y=BASE+lv*LV+.17;const b=new THREE.Mesh(bG,catMat[u.cat]);b.position.set(x,y,0);b.castShadow=true;b.receiveShadow=true;b.userData.p=p;g.add(b);bodies.push(b);p.body=b;
   const l=new THREE.Mesh(lG,new THREE.MeshBasicMaterial({map:tex(256,128,q=>{q.fillStyle='#fff';q.fillRect(0,0,256,128);q.fillStyle=col[u.cat];q.fillRect(0,0,256,16);q.fillStyle='#111';q.textAlign='center';q.font='bold 44px Arial';q.fillText(p.no,128,64);q.font='bold 19px Arial';q.fillText(p.desc.slice(0,25),128,92);q.font='17px Arial';q.fillText(p.loc+'  ·  Qty '+p.qty,128,118)})}));l.position.set(x,y,.301);g.add(l);p.lab=l;
   const t=new THREE.Mesh(tG,dark);t.rotation.x=-Math.PI/2;t.position.set(x,y+.151,0);g.add(t);p.pos=new THREE.Vector3(g.position.x+x,y,g.position.z+.3);parts.push(p)})});
 const hl=new THREE.Mesh(new THREE.BoxGeometry(.58,.38,.68),new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.45}));hl.visible=false;S.add(hl);
-const sl=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.7),new THREE.MeshBasicMaterial({color:0x00d26a,transparent:true,opacity:.45}));sl.visible=false;S.add(sl);
+const sl=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.7),new THREE.MeshBasicMaterial({color:0x00d26a,transparent:true,opacity:.5}));sl.visible=false;S.add(sl);
+const pickBeaconGroup=new THREE.Group();S.add(pickBeaconGroup);
 // ---------- camera
 let th=0,ph_=1.05,dist=21,tgt=new THREE.Vector3(0,1.3,4.4),goal=null;
 function place(){cam.position.set(tgt.x+dist*Math.sin(ph_)*Math.sin(th),tgt.y+dist*Math.cos(ph_),tgt.z+dist*Math.sin(ph_)*Math.cos(th));cam.lookAt(tgt)}
@@ -126,7 +216,10 @@ function overview(){fly(new THREE.Vector3(0,1.3,4.4),21,0,1.05)}
 function aisle(){fly(new THREE.Vector3(0,1.2,.4),5.5,0,1.4)}
 document.getElementById('bOver').onclick=overview;document.getElementById('bAisle').onclick=aisle;
 function corner(){fly(new THREE.Vector3(0,1.3,4.4),19,.85,.9)}function topview(){fly(new THREE.Vector3(0,0,4.4),26,0,.15)}
+function frontRow(){fly(new THREE.Vector3(0,1.25,0.4),12.5,0,1.22)}
+function backRow(){fly(new THREE.Vector3(0,1.25,8.8),12.5,0,1.22)}
 document.getElementById('bCorner').onclick=corner;document.getElementById('bTop').onclick=topview;
+document.getElementById('bRow1').onclick=frontRow;document.getElementById('bRow2').onclick=backRow;
 const el=R.domElement;let drag=null,moved=0;
 el.oncontextmenu=e=>e.preventDefault();
 el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.button==2||e.shiftKey};moved=0;goal=null;try{el.setPointerCapture(e.pointerId)}catch(_){}};
@@ -151,25 +244,53 @@ function hover(p,e){if(p!==hp){hp=p;tip.innerHTML='';if(p){tip.appendChild(card(
 function select(p){sl.position.copy(p.body.getWorldPosition(new THREE.Vector3()));sl.visible=true;fly(new THREE.Vector3(p.pos.x,p.pos.y,p.pos.z-.3),7.5,0,1.22);
  const pb=document.getElementById('pinb');pb.innerHTML='';pinP=p;pb.appendChild(card(p,1.45,true));document.getElementById('pin').style.display='block'}
 document.getElementById('pinx').onclick=()=>{document.getElementById('pin').style.display='none';sl.visible=false};
-// ---------- category focus
+// ---------- category focus + Heat Map + Pick-List material controller
 const leg=document.getElementById('leg'),focEl=document.getElementById('foc');let focus=null;
-function applyFocus(){catList.forEach(c=>{catMat[c].emissive.set(c==focus?col[c]:'#000000');catMat[c].emissiveIntensity=c==focus?.45:0});
- bodies.forEach(b=>{const p=b.userData.p,on=!focus||p.cat==focus;b.material=on?catMat[p.cat]:dim;p.lab.material.transparent=!on;p.lab.material.opacity=on?1:.15});
- units.forEach(u=>u.fl.visible=!!focus&&u.cat==focus);
- [...leg.children].forEach(x=>x.classList.toggle('on',x._c===focus&&!!focus));
- if(focus){const us=units.map((u,i)=>[u,i]).filter(([u])=>u.cat==focus);const n=us.reduce((a,[u])=>a+u.items.length,0);
-  focEl.style.display='block';focEl.style.background=col[focus];focEl.textContent=focus+' · '+n+' bins · '+us.map(([u,i])=>'U'+(i+1)).join(', ');
-  const xs=us.map(([u])=>u.gx),zs=us.map(([u])=>u.gz),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2+.8;
-  const w=Math.max(...xs)-Math.min(...xs)+W+1.5,dp=Math.max(...zs)-Math.min(...zs);fly(new THREE.Vector3(cx,1.1,cz),Math.max(6.5,w/1.25+dp*.6),0,1.15)}
- else focEl.style.display='none'}
+let shopHeatOn=false,shopPickOn=false,shopStudioPro=true,shopXrayOn=false;
+let pickMatchSet=new Set();
+
+function refreshBinMaterials(){
+  const neededSet=(window.VIC3DPro&&window.VIC3DPro.restock)?window.VIC3DPro.restock.getNeededSet():new Set();
+  catList.forEach(c=>{catMat[c].emissive.set(c==focus?col[c]:'#000000');catMat[c].emissiveIntensity=c==focus?.45:0});
+  bodies.forEach(b=>{
+    const p=b.userData.p;
+    if(shopPickOn){
+      const hit=pickMatchSet.has(p);
+      b.material=hit?pickMat:dim;
+      p.lab.material.transparent=!hit;p.lab.material.opacity=hit?1:.22;
+      return;
+    }
+    if(shopHeatOn){
+      const isNeed=neededSet.has(norm(p.no))||neededSet.has(norm(p.ccp))||neededSet.has(norm(p.old));
+      const hc=window.VIC3DPro?window.VIC3DPro.heatColor(Number(p.qty)||0,isNeed):{status:(p.qty<=0?'empty':p.qty<=2?'low':'ok')};
+      b.material=heatMats[hc.status]||heatMats.ok;
+      p.lab.material.transparent=false;p.lab.material.opacity=1;
+      return;
+    }
+    const on=!focus||p.cat==focus;
+    b.material=on?catMat[p.cat]:dim;
+    p.lab.material.transparent=!on;p.lab.material.opacity=on?1:.15;
+  });
+}
+
+function applyFocus(){
+  refreshBinMaterials();
+  units.forEach(u=>u.fl.visible=!!focus&&u.cat==focus);
+  [...leg.children].forEach(x=>x.classList.toggle('on',x._c===focus&&!!focus));
+  if(focus){const us=units.map((u,i)=>[u,i]).filter(([u])=>u.cat==focus);const n=us.reduce((a,[u])=>a+u.items.length,0);
+   focEl.style.display='block';focEl.style.background=col[focus];focEl.textContent=focus+' · '+n+' bins · '+us.map(([u,i])=>'U'+(i+1)).join(', ');
+   const xs=us.map(([u])=>u.gx),zs=us.map(([u])=>u.gz),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2+.8;
+   const w=Math.max(...xs)-Math.min(...xs)+W+1.5,dp=Math.max(...zs)-Math.min(...zs);fly(new THREE.Vector3(cx,1.1,cz),Math.max(6.5,w/1.25+dp*.6),0,1.15)}
+  else focEl.style.display='none'}
 const catList=cats;
 const all=document.createElement('div');all.className='all';all.textContent='Show all';all.onclick=()=>{focus=null;applyFocus();overview()};leg.appendChild(all);
 cats.forEach(c=>{const d=document.createElement('div');d._c=c;d.innerHTML='<i style="background:'+col[c]+'"></i><span>'+c+'</span>';d.onclick=()=>{focus=focus==c?null:c;applyFocus();if(!focus)overview()};leg.appendChild(d)});
 // ---------- search + scanning
 const q=document.getElementById('q'),res=document.getElementById('res');let ri=0,rl=[];
 const norm=v=>String(v).replace(/[\s\-]/g,'').toLowerCase();
-function findPart(code){const c=norm(code);return c.length>=4?parts.findPart(p=>norm(p.no)==c||norm(p.ccp)==c||norm(p.old)==c):null}
+function findPart(code){const c=norm(code);return c.length>=4?parts.find(p=>norm(p.no)==c||norm(p.ccp)==c||norm(p.old)==c):null}
 function go(p){res.style.display='none';q.value='';rl=[];select(p)}
+window.go=go;
 function runSearch(){const s=q.value.trim().toLowerCase();res.innerHTML='';rl=[];ri=0;if(!s){res.style.display='none';return}
  const w=s.split(/\s+/);rl=parts.filter(p=>{const h=(p.no+' '+p.ccp+' '+p.old+' '+p.desc+' '+p.cat+' '+p.loc).toLowerCase();return w.every(x=>h.includes(x))});
  const n=rl.length;rl.sort((a,b)=>(findPart(s)===b)-(findPart(s)===a));rl=rl.slice(0,12);
@@ -181,16 +302,26 @@ function mark(){[...res.children].forEach((d,i)=>d.classList.toggle('act',i==ri&
 q.oninput=runSearch;q.onfocus=()=>{if(q.value)runSearch()};q.onblur=()=>setTimeout(()=>res.style.display='none',150);
 q.onkeydown=e=>{if(e.key=='ArrowDown'){ri=Math.min(ri+1,rl.length-1);mark();e.preventDefault()}else if(e.key=='ArrowUp'){ri=Math.max(ri-1,0);mark();e.preventDefault()}
  else if(e.key=='Enter'){const x=findPart(q.value)||rl[ri];if(x)go(x);e.preventDefault()}else if(e.key=='Escape'){q.value='';res.style.display='none';q.blur()}};
-// camera scan (needs a browser with BarcodeDetector, e.g. Chrome / Android; falls back to message)
-let stream=null,scanTimer=null;const sc=document.getElementById('scan'),sv=document.getElementById('cv'),sm=document.getElementById('sm');
-function stopScan(){clearInterval(scanTimer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;sc.style.display='none'}
+// camera scan (Native BarcodeDetector + Offline ZXing fallback for iPhone Duo / iPad Safari!)
+let scanCtrl=null;const sc=document.getElementById('scan'),sv=document.getElementById('cv'),sm=document.getElementById('sm');
+function stopScan(){if(scanCtrl){try{scanCtrl.stop()}catch(_){}scanCtrl=null}sc.style.display='none'}
 document.getElementById('scx').onclick=stopScan;
+sc.onclick=e=>{if(e.target===sc)stopScan()};
 document.getElementById('bScan').onclick=async()=>{
- if(!('BarcodeDetector' in window)||!navigator.mediaDevices){alert('Camera scanning is not available in this browser. Click the search box and use a Bluetooth/USB scanner, or type the number.');return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){alert('Camera blocked: '+e.message);return}
- sv.srcObject=stream;await sv.play();sc.style.display='flex';sm.textContent='Point the camera at a barcode…';
- const det=new BarcodeDetector({formats:['code_128','code_39','ean_13','upc_a','qr_code']});
- scanTimer=setInterval(async()=>{try{const r=await det.detect(sv);if(r.length){const p=findPart(r[0].rawValue);if(p){stopScan();go(p)}else sm.textContent='Not in Shop 133: '+r[0].rawValue}}catch(e){}},250)};
+ sc.style.display='flex';sm.textContent='Opening rear camera…';
+ if(window.VIC3DPro&&window.VIC3DPro.scanner){
+  scanCtrl=await window.VIC3DPro.scanner.start({
+   videoEl:sv,statusEl:sm,continuous:true,
+   onDetected:(code)=>{
+    const p=findPart(code);
+    if(p){stopScan();go(p);return false}
+    sm.textContent='Scanned "'+code+'" — not in Shop 133. Keep scanning…';
+    return true;
+   }
+  });
+  return;
+ }
+ sm.textContent='Camera scanner unavailable. Type part # in search.'};
 // ---------- photo catalog
 const cat=document.getElementById('cat');let cu=0;
 function openCat(u,p){cu=u;const U=units[u];document.getElementById('cht').textContent='U'+(u+1)+' · '+U.cat+(U.of>1?' ('+U.part+' of '+U.of+')':'')+' — '+U.items.length+' bins';
@@ -205,15 +336,156 @@ function loop(){requestAnimationFrame(loop);
  const sp=.08*Math.max(1,dist/8);if(keys.w||keys.arrowup){tgt.x-=Math.sin(th)*sp;tgt.z-=Math.cos(th)*sp}if(keys.s||keys.arrowdown){tgt.x+=Math.sin(th)*sp;tgt.z+=Math.cos(th)*sp}
  if(keys.a||keys.arrowleft){tgt.x-=Math.cos(th)*sp;tgt.z+=Math.sin(th)*sp}if(keys.d||keys.arrowright){tgt.x+=Math.cos(th)*sp;tgt.z-=Math.sin(th)*sp}
  if(goal){tgt.lerp(goal.t,.12);dist+=(goal.d-dist)*.12;th+=(goal.a-th)*.12;ph_+=(goal.b-ph_)*.12}
- const t=Date.now();units.forEach(u=>{if(u.fl.visible)u.fl.material.opacity=.4+.25*Math.sin(t/250)});sl.scale.setScalar(1+.07*Math.sin(t/180));place();R.render(S,cam)}
+ const t=Date.now();units.forEach(u=>{if(u.fl.visible)u.fl.material.opacity=.4+.25*Math.sin(t/250)});
+ if(shopPickOn){
+  pickMat.emissiveIntensity=.55+.45*Math.sin(t/210);
+  pickBeaconGroup.children.forEach((b,idx)=>{if(b.userData.ring){b.scale.setScalar(1+.22*Math.sin(t/220+idx))}});
+ }
+ sl.scale.setScalar(1+.07*Math.sin(t/180));place();R.render(S,cam)}
 const pf=document.getElementById('pf'),rf=document.getElementById('rf');
 pf.onchange=async()=>{const f=pf.files[0];if(!f||!pendingP)return;try{await savePhoto(pendingP.no,await toJpeg(f))}catch(e){alert('Could not read that photo.')}};
 document.getElementById('bBack').onclick=backup;document.getElementById('bRest').onclick=()=>{rf.value='';rf.click()};
 rf.onchange=async()=>{const f=rf.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0;for(const [no,d] of Object.entries(o.photos||{})){if(parts.some(p=>p.no==no)&&String(d).startsWith('data:image')){photoCache.set(no,d);await idbDo('readwrite',s=>s.put(d,no));n++}}refreshPhotos();alert('Restored '+n+' photos.')}catch(e){alert('That file is not a Shop 133 photo backup.')}};
 function redrawBinLabel(p){if(!p||!p.lab)return;const nt=tex(256,128,q=>{q.fillStyle='#fff';q.fillRect(0,0,256,128);q.fillStyle=col[p.cat];q.fillRect(0,0,256,16);q.fillStyle='#111';q.textAlign='center';q.font='bold 44px Arial';q.fillText(p.no,128,64);q.font='bold 19px Arial';q.fillText(p.desc.slice(0,25),128,92);q.font='17px Arial';q.fillText(p.loc+'  ·  Qty '+p.qty,128,118)});if(p.lab.material.map)p.lab.material.map.dispose();p.lab.material.map=nt;p.lab.material.needsUpdate=true}
 function updateShopStat(){const st=document.getElementById('stat');const tot=parts.reduce((a,x)=>a+(Number(x.qty)||0),0);st.dataset.b=parts.length+' parts · '+tot.toLocaleString()+' units · '+units.length+' shelving units';st.textContent=st.dataset.b+(photoCache.size?' · '+photoCache.size+' of my photos':'')}
-function setShopQty(p,next){if(p._baseQty===undefined)p._baseQty=p.qty;p.qty=Math.max(0,Math.round(Number(next)||0));redrawBinLabel(p);updateShopStat();try{const ov=JSON.parse(localStorage.getItem('vic_pro_shop133_qty_v1')||'{}')||{};ov[p.no]=p.qty-p._baseQty;localStorage.setItem('vic_pro_shop133_qty_v1',JSON.stringify(ov))}catch(_){}refreshPhotos();if(window.parent&&window.parent!==window){try{window.parent.postMessage({__vicPro:true,space:'shop133',type:'SHOP133_QTY_CHANGED',payload:{no:p.no,qty:p.qty,baseQty:p._baseQty,desc:p.desc}},'*')}catch(_){}}}
+function setShopQty(p,next){if(p._baseQty===undefined)p._baseQty=p.qty;p.qty=Math.max(0,Math.round(Number(next)||0));redrawBinLabel(p);updateShopStat();try{const ov=JSON.parse(localStorage.getItem('vic_pro_shop133_qty_v1')||'{}')||{};ov[p.no]=p.qty-p._baseQty;localStorage.setItem('vic_pro_shop133_qty_v1',JSON.stringify(ov))}catch(_){}refreshPhotos();if(shopHeatOn||shopPickOn)refreshBinMaterials();if(shopPickOn&&typeof renderPickListHUD==='function')renderPickListHUD();if(window.parent&&window.parent!==window){try{window.parent.postMessage({__vicPro:true,space:'shop133',type:'SHOP133_QTY_CHANGED',payload:{no:p.no,qty:p.qty,baseQty:p._baseQty,desc:p.desc}},'*')}catch(_){}}}
 window.redrawBinLabel=redrawBinLabel;window.updateShopStat=updateShopStat;
+
+// ---------- Studio 3D, Heat Map, X-Ray, GLB Scan Loader & 3D Restock Pick-List
+function applyShopStudio(isPro){
+ shopStudioPro=isPro;
+ document.body.classList.toggle('studio-pro',isPro);
+ S.background=new THREE.Color(isPro?0x0b111a:0xdfe6ec);
+ S.environment=isPro?shopEnvTex:null;
+ R.toneMappingExposure=isPro?1.18:1.0;
+ bayLightGroup.visible=isPro;
+ rimLight.visible=isPro;
+ ambLight.intensity=isPro?.55:.88;
+ dl.intensity=isPro?.95:.55;
+ floor.material=isPro?floorMatPro:floorMatClassic;
+ gridMat.color.setHex(isPro?0x334155:0xb4bdc4);gridMat.opacity=isPro?.45:1;
+ shopWalls.forEach(w=>{w.material=isPro?wmPro:wmClassic;w.visible=!shopXrayOn});
+ const b=document.getElementById('bStudio');
+ if(b){b.classList.toggle('pro-on',isPro);b.textContent=isPro?'✨ Studio 3D: Pro':'✨ Studio 3D: Classic'}
+}
+
+function clearPickBeacons(){
+ while(pickBeaconGroup.children.length){
+  const c=pickBeaconGroup.children.pop();
+  if(c.geometry)c.geometry.dispose();
+  if(c.material)c.material.dispose();
+ }
+}
+
+function addPickBeacon(p,picked){
+ const wp=p.body.getWorldPosition(new THREE.Vector3());
+ const colHex=picked?0x10b981:0xfbbf24;
+ const beamH=Math.max(1.2,3.4-wp.y);
+ const beam=new THREE.Mesh(
+  new THREE.CylinderGeometry(.045,.12,beamH,12,1,true),
+  new THREE.MeshBasicMaterial({color:colHex,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false})
+ );
+ beam.position.set(wp.x,wp.y+beamH/2+.15,wp.z);
+ pickBeaconGroup.add(beam);
+ const ring=new THREE.Mesh(
+  new THREE.RingGeometry(.16,.24,24),
+  new THREE.MeshBasicMaterial({color:picked?0x34d399:0xef4444,side:THREE.DoubleSide,transparent:true,opacity:.85})
+ );
+ ring.rotation.x=-Math.PI/2;ring.position.set(wp.x,3.55,wp.z);ring.userData.ring=true;
+ pickBeaconGroup.add(ring);
+}
+
+function matchRestockToPart(r){
+ const c=norm(r.part_number);
+ if(c){
+  const exact=parts.find(p=>norm(p.no)==c||norm(p.ccp)==c||norm(p.old)==c);
+  if(exact)return exact;
+ }
+ if(r.from_location){
+  const locM=parts.find(p=>norm(p.loc)==norm(r.from_location));
+  if(locM)return locM;
+ }
+ if(r.description){
+  const d=String(r.description).toLowerCase().slice(0,18);
+  if(d.length>=5){const dm=parts.find(p=>(p.desc||'').toLowerCase().includes(d));if(dm)return dm}
+ }
+ return null;
+}
+
+function renderPickListHUD(){
+ clearPickBeacons();
+ pickMatchSet=new Set();
+ const hud=document.getElementById('pickHud'),body=document.getElementById('pickBody'),title=document.getElementById('pickTitle');
+ if(!shopPickOn){hud.style.display='none';refreshBinMaterials();return}
+ hud.style.display='flex';
+ const list=(window.VIC3DPro&&window.VIC3DPro.restock)?window.VIC3DPro.restock.getNeeded():[];
+ title.textContent='📋 Restock Pick-List ('+list.length+')';
+ body.innerHTML='';
+ if(!list.length){
+  const zeroBins=parts.filter(p=>(Number(p.qty)||0)===0);
+  body.innerHTML='<div style="color:#cbd5e1;font-size:12px;line-height:1.45;padding:4px 2px;"><b>No active Truck restock requests right now!</b><br><span style="color:#94a3b8">Add parts to the Restock Queue from the top bar and their Shop 133 bins will light up with glowing beacons here.</span></div>'
+   +(zeroBins.length?'<div style="border-top:1px solid #334155;padding-top:8px;font-size:11px;color:#fca5a5;"><b>'+zeroBins.length+' Shop 133 bins currently at Qty 0</b> — toggle 🔥 Heat Map to inspect all low/empty bins.</div>':'');
+  refreshBinMaterials();
+  return;
+ }
+ list.forEach(item=>{
+  const p=matchRestockToPart(item);
+  const picked=item.status==='picked';
+  if(p){pickMatchSet.add(p);addPickBeacon(p,picked)}
+  const row=document.createElement('div');
+  row.className='ph-item'+(picked?' picked':'');
+  row.innerHTML='<div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>'+(item.part_number||'Part')+'</b><span style="font-size:11px;font-weight:800;color:'+(picked?'#34d399':'#fbbf24')+'">'+(picked?'✓ Picked':'Need ×'+(item.qty_needed||1))+'</span></div>'
+   +'<div style="color:#cbd5e1;margin-top:2px">'+(item.description||(p?p.desc:''))+'</div>'
+   +'<div style="color:#94a3b8;font-size:11px;margin-top:2px">'+(p?('Shelf: <b style="color:#7dd3fc">'+p.loc+'</b> · Shop Qty: <b>'+p.qty+'</b>'):('Location: '+(item.from_location||'Check Shop 133')))+(item.to_location?' → Truck '+item.to_location:'')+'</div>';
+  const acts=document.createElement('div');acts.className='ph-acts';
+  if(p){
+   const bFly=document.createElement('button');bFly.className='fly';bFly.textContent='🎯 Fly To Bin';
+   bFly.onclick=()=>go(p);acts.appendChild(bFly);
+  }
+  const bOk=document.createElement('button');bOk.className='ok';bOk.textContent=picked?'↩ Unpick':'✓ Mark Picked';
+  bOk.onclick=()=>{if(window.VIC3DPro&&window.VIC3DPro.restock){window.VIC3DPro.restock.markPicked(item.id,!picked);renderPickListHUD()}};
+  acts.appendChild(bOk);
+  const bXfer=document.createElement('button');bXfer.className='xfer';bXfer.textContent='🚚 Loaded on Truck';
+  bXfer.onclick=()=>{
+   if(window.VIC3DPro&&window.VIC3DPro.restock){
+    window.VIC3DPro.restock.completeTransfer(item.id);
+    if(p){setShopQty(p,Math.max(0,(Number(p.qty)||0)-(Number(item.qty_needed)||1)))}
+    renderPickListHUD();
+   }
+  };
+  acts.appendChild(bXfer);
+  row.appendChild(acts);
+  body.appendChild(row);
+ });
+ refreshBinMaterials();
+}
+
+document.getElementById('bStudio').onclick=()=>applyShopStudio(!shopStudioPro);
+document.getElementById('bHeat').onclick=()=>{
+ shopHeatOn=!shopHeatOn;
+ if(shopHeatOn&&shopPickOn){shopPickOn=false;document.getElementById('bPick').classList.remove('pick-on');document.getElementById('pickHud').style.display='none';clearPickBeacons()}
+ document.getElementById('bHeat').classList.toggle('heat-on',shopHeatOn);
+ document.getElementById('heatLeg').style.display=shopHeatOn?'flex':'none';
+ refreshBinMaterials();
+};
+document.getElementById('bPick').onclick=()=>{
+ shopPickOn=!shopPickOn;
+ if(shopPickOn&&shopHeatOn){shopHeatOn=false;document.getElementById('bHeat').classList.remove('heat-on');document.getElementById('heatLeg').style.display='none'}
+ document.getElementById('bPick').classList.toggle('pick-on',shopPickOn);
+ renderPickListHUD();
+};
+document.getElementById('pickClose').onclick=()=>{shopPickOn=false;document.getElementById('bPick').classList.remove('pick-on');renderPickListHUD()};
+document.getElementById('bXray').onclick=()=>{
+ shopXrayOn=!shopXrayOn;
+ shopWalls.forEach(w=>w.visible=!shopXrayOn);
+ const bx=document.getElementById('bXray');
+ bx.classList.toggle('xray-on',shopXrayOn);
+ bx.textContent=shopXrayOn?'👁️ X-Ray: ON':'👁️ X-Ray';
+};
+const shopGlbMgr=(window.VIC3DPro&&window.VIC3DPro.glb)?window.VIC3DPro.glb.createManager({scene:S,defaultY:0,defaultTargetSize:6.5,label:'Shop 133'}):null;
+document.getElementById('bGLB').onclick=()=>{if(shopGlbMgr)shopGlbMgr.toggleUI()};
+window.addEventListener('storage',e=>{if(e.key==='vic_pro_restock_v1'){if(shopPickOn)renderPickListHUD();else if(shopHeatOn)refreshBinMaterials()}});
+applyShopStudio(true);
 try{const __ov=JSON.parse(localStorage.getItem('vic_pro_shop133_qty_v1')||'{}')||{};parts.forEach(p=>{p._baseQty=p.qty;if(__ov[p.no]){p.qty=Math.max(0,p._baseQty+Number(__ov[p.no]));redrawBinLabel(p)}});updateShopStat()}catch(_){}
 loadPhotos();place();loop();
 (function(){const topEl=document.getElementById('top');const syncTop=()=>{if(!topEl)return;document.documentElement.style.setProperty('--top-h',Math.ceil(topEl.getBoundingClientRect().height)+'px')};syncTop();window.addEventListener('resize',syncTop);if(window.ResizeObserver)new ResizeObserver(syncTop).observe(topEl)})();

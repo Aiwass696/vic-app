@@ -103,7 +103,11 @@
       const btn = document.getElementById('bScan') || Array.from(document.querySelectorAll('button')).find((b) => /scan/i.test(b.textContent));
       if (btn) btn.click();
     } else {
-      const btn = Array.from(document.querySelectorAll('button')).find((b) => /barcode|scan/i.test(b.textContent));
+      if (window.truckAPI && typeof window.truckAPI.openBarcodeScanner === 'function') {
+        window.truckAPI.openBarcodeScanner();
+        return;
+      }
+      const btn = document.getElementById('truck-scan-btn') || Array.from(document.querySelectorAll('button')).find((b) => /scan part/i.test(b.textContent));
       if (btn) btn.click();
     }
   }

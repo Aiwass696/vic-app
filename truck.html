@@ -527,6 +527,9 @@ window.showTruckLoadError = function (error) {
 <meta name="theme-color" content="#090d14">
 <script src="./vic-v11-bridge.js"></script>
 <script src="./vic-live-qty.js"></script>
+<script src="./vendor/GLTFLoader.js"></script>
+<script src="./vendor/zxing.min.js"></script>
+<script src="./vic-3d-pro.js"></script>
 
 </head>
 <body class="text-slate-100">
@@ -578,10 +581,19 @@ window.showTruckLoadError = function (error) {
     <button data-cam="walk" class="cam-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
       Walk Closet Wall
     </button>
+    <button data-cam="side" class="cam-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+      Side Door
+    </button>
+    <button data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+      Top-Down
+    </button>
   </div>
 
   <!-- Closet Toggle, Search & Collapsible Guide -->
   <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+    <button id="truck-scan-btn" class="px-3 py-2 rounded-2xl text-xs font-bold bg-sky-600/95 hover:bg-sky-500 text-white border border-sky-400/70 shadow-2xl transition">
+      📷 Scan Part
+    </button>
     <button id="toggle-closet-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-amber-300 border border-slate-700/80 shadow-2xl transition">
       Open Closet
     </button>
@@ -604,12 +616,24 @@ window.showTruckLoadError = function (error) {
      <button id="open-control-center" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-emerald-700/90 hover:bg-emerald-600 text-white border border-emerald-500/70 shadow-2xl transition">Inventory Control Center</button>
     <button id="open-catalog-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-slate-200 border border-slate-700/80 shadow-2xl transition text-emerald-300">Photo Catalog</button>
     <button id="studio-look-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-amber-600/90 hover:bg-amber-500 text-white border border-amber-400/70 shadow-2xl transition">Studio 3D: Pro</button>
+    <button id="heatmap-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-emerald-300 border border-slate-700/80 shadow-2xl transition">🔥 Heat Map</button>
+    <button id="xray-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-sky-300 border border-slate-700/80 shadow-2xl transition">👁️ X-Ray: Off</button>
+    <button id="glb-model-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-violet-300 border border-slate-700/80 shadow-2xl transition">📦 3D Scan / GLB</button>
  <button id="toggle-walls-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-slate-200 border border-slate-700/80 shadow-2xl transition">Walls: Auto-hide</button>
     <button id="toggle-guide-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-slate-200 border border-slate-700/80 shadow-2xl transition">
       Show Guide
     </button>
   </div>
 </header>
+
+<!-- Live 3D Stock Heat Map Legend Pill -->
+<div id="heatmap-legend" class="hidden fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2.5 bg-slate-950/92 backdrop-blur-md border border-slate-700/90 rounded-2xl px-3.5 py-2 text-[11px] text-slate-200 shadow-2xl">
+  <span class="font-bold text-white">🔥 Live Stock Heat Map</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Stocked (3+)</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Low (1–2)</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Out / Restock</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span>Open Slot</span>
+</div>
 
 <!-- Dismissible Guide Card (Hidden by default so viewport is 100% unobstructed) -->
 <div id="guide-card" class="hidden fixed top-16 right-3 z-30 w-80 bg-slate-900/95 backdrop-blur-lg border border-slate-700/90 rounded-2xl p-4 shadow-2xl">
@@ -2140,6 +2164,9 @@ buildDriverSideCloset();
     }
 
     let studioProActive = true;
+    const dpFloor = (window.VIC3DPro && window.VIC3DPro.textures) ? window.VIC3DPro.textures.diamondPlate(5, 10) : null;
+    const origFloorMap = typeof floorMat !== "undefined" ? floorMat.map : null;
+    const origFloorBump = typeof floorMat !== "undefined" ? floorMat.bumpMap : null;
 
     function applyStudioMode(isPro) {
       studioProActive = isPro;
@@ -2147,6 +2174,18 @@ buildDriverSideCloset();
       studioLightGroup.visible = isPro;
       renderer.toneMappingExposure = isPro ? 1.24 : 1.15;
       scene.background = new THREE.Color(isPro ? 0x090d14 : 0x0d1218);
+
+      if (typeof floorMat !== "undefined" && dpFloor) {
+        floorMat.map = isPro ? dpFloor.map : origFloorMap;
+        floorMat.bumpMap = isPro ? dpFloor.bumpMap : origFloorBump;
+        floorMat.bumpScale = isPro ? 0.014 : 0.006;
+        floorMat.metalness = isPro ? 0.58 : 0.12;
+        floorMat.roughness = isPro ? 0.36 : 0.55;
+        floorMat.needsUpdate = true;
+      }
+      if (typeof ledMat !== "undefined") {
+        ledMat.color.setHex(isPro ? 0xe0f2fe : 0xff8a95);
+      }
 
       matBackups.forEach((orig, mat) => {
         if (isPro) {
@@ -2738,12 +2777,17 @@ boxGroup.children.forEach(o => {
 });
 let wallsAuto = true;
 let forceHideWalls = false; // Cab View: hide all wall structure so the shelves and cabinets are clear
+let xrayCutaway = false; // X-Ray Wall Cutaway toggle
 function updateWallVisibility() {
   const c = camera.position, m = 0.05;
-  wallSets.L.forEach(o => o.visible = !(wallsAuto && (forceHideWalls || c.x < -halfW - m)));
-  wallSets.R.forEach(o => o.visible = !(wallsAuto && (forceHideWalls || c.x > halfW + m)));
-  wallSets.T.forEach(o => o.visible = !(wallsAuto && (forceHideWalls || c.y > H + m)));
-  wallSets.B.forEach(o => o.visible = !(wallsAuto && (forceHideWalls || c.z > halfL + m)));
+  const hideAll = xrayCutaway || (wallsAuto && forceHideWalls);
+  wallSets.L.forEach(o => o.visible = !(hideAll || (wallsAuto && c.x < -halfW - m)));
+  wallSets.R.forEach(o => o.visible = !(hideAll || (wallsAuto && c.x > halfW + m)));
+  wallSets.T.forEach(o => o.visible = !(hideAll || (wallsAuto && c.y > H + m)));
+  wallSets.B.forEach(o => o.visible = !(hideAll || (wallsAuto && c.z > halfL + m)));
+  if (typeof frontWall !== "undefined") {
+    frontWall.visible = !xrayCutaway;
+  }
 }
 
 // ============================================================================
@@ -2777,6 +2821,20 @@ const CAMERA_PRESETS = {
     target: new THREE.Vector3(0.0, 0.98, -2.18),
     radius: 2.35,
     phi: Math.PI * 0.49,
+    theta: 0.0
+  },
+  // Side Door View (curbside view looking in across cabinets & closet)
+  side: {
+    target: new THREE.Vector3(-0.2, 0.95, -0.85),
+    radius: 4.2,
+    phi: Math.PI * 0.43,
+    theta: Math.PI * 0.42
+  },
+  // Top-Down Plan View (bird's eye cutaway over entire 16-ft box)
+  top: {
+    target: new THREE.Vector3(0.0, 0.4, -0.2),
+    radius: 6.4,
+    phi: 0.14,
     theta: 0.0
   }
 };
@@ -2932,7 +2990,9 @@ function openBulkheadFormModal(id) {
 
   let scanStream = null;
   let scanRaf = null;
+  let scanCtrl = null;
   function stopBfmScanner() {
+    if (scanCtrl) { try { scanCtrl.stop(); } catch (_) {} scanCtrl = null; }
     if (scanRaf) { cancelAnimationFrame(scanRaf); scanRaf = null; }
     if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
     const sw = document.getElementById("bfm-scanner-wrap");
@@ -2979,37 +3039,19 @@ function openBulkheadFormModal(id) {
     const video = document.getElementById("bfm-video");
     const msgEl = document.getElementById("bfm-scan-msg");
     sw.classList.remove("hidden");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      msgEl.textContent = "Camera unavailable in this browser context. Enter or paste serial manually.";
+    if (window.VIC3DPro && window.VIC3DPro.scanner) {
+      scanCtrl = await window.VIC3DPro.scanner.start({
+        videoEl: video,
+        statusEl: msgEl,
+        onDetected: (code) => {
+          inputEl.value = code;
+          setStatus("Scanned: " + code);
+          stopBfmScanner();
+        }
+      });
       return;
     }
-    try {
-      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      video.srcObject = scanStream;
-      await video.play();
-      if ("BarcodeDetector" in window) {
-        const detector = new BarcodeDetector({ formats: ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "upc_a", "upc_e"] });
-        msgEl.textContent = "Scanning barcode / serial…";
-        const tick = async () => {
-          if (!scanStream) return;
-          try {
-            const codes = await detector.detect(video);
-            if (codes && codes.length > 0) {
-              inputEl.value = codes[0].rawValue;
-              setStatus("Scanned: " + codes[0].rawValue);
-              stopBfmScanner();
-              return;
-            }
-          } catch (_) {}
-          scanRaf = requestAnimationFrame(tick);
-        };
-        scanRaf = requestAnimationFrame(tick);
-      } else {
-        msgEl.textContent = "Live camera active (BarcodeDetector unsupported on this iOS build — read label & type or use iPad Live Text).";
-      }
-    } catch (err) {
-      msgEl.textContent = "Camera permission denied or unavailable: " + err.message;
-    }
+    msgEl.textContent = "Camera unavailable in this browser context. Enter or paste serial manually.";
   }
 
   function makeFieldRow(name, label, defaultVal = "", opts = {}) {
@@ -3458,6 +3500,48 @@ const ttBadge = document.getElementById("tt-badge");
 const ttSub = document.getElementById("tt-sub");
 const ttPreview = document.getElementById("tt-preview");
 
+let heatMapActive = false;
+let heatMapCache = {};
+function computeTruckHeatMap() {
+  heatMapCache = {};
+  const needed = (window.VIC3DPro && window.VIC3DPro.restock) ? window.VIC3DPro.restock.getNeededSet() : new Set();
+  const norm = (window.VIC3DPro && window.VIC3DPro.normCode) || (v => String(v || "").replace(/[\s\-]/g, "").toLowerCase());
+  Object.keys(locMap).forEach(id => {
+    const d = DATA[id];
+    if (!d || d.status === "open" || !Array.isArray(d.groups) || !d.groups.length) {
+      heatMapCache[id] = { hex: 0x334155, intensity: 0.22 };
+      return;
+    }
+    let hasParts = false, hasZero = false, hasLow = false, hasRestock = false;
+    d.groups.forEach(g => (g[1] || []).forEach(line => {
+      const pk = partKey(line);
+      if (!pk || String(pk).startsWith("BULK_") || /\.pdf\b|\.html\b|^Open\s+[—-]/i.test(line)) return;
+      hasParts = true;
+      const q = window.VICLiveQty ? window.VICLiveQty.get(pk, line) : null;
+      const map3 = window.V10_THREE_ID_MAP && window.V10_THREE_ID_MAP[pk];
+      if (needed.has(norm(pk)) || (map3 && (needed.has(norm(map3.mat1500)) || needed.has(norm(map3.id3500))))) {
+        hasRestock = true;
+      }
+      if (q === 0) hasZero = true;
+      else if (typeof q === "number" && q > 0 && q <= 2) hasLow = true;
+    }));
+    if (!hasParts) heatMapCache[id] = { hex: 0x334155, intensity: 0.22 };
+    else if (hasRestock || hasZero) heatMapCache[id] = { hex: 0xef4444, intensity: 0.68 };
+    else if (hasLow) heatMapCache[id] = { hex: 0xf59e0b, intensity: 0.56 };
+    else heatMapCache[id] = { hex: 0x10b981, intensity: 0.45 };
+  });
+}
+
+// Pulsing 3D Halo Beacon around currently located / selected drawer or shelf
+const focusBeacon = new THREE.Mesh(
+  new THREE.RingGeometry(0.14, 0.19, 32),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthTest: false })
+);
+focusBeacon.visible = false;
+focusBeacon.renderOrder = 25;
+scene.add(focusBeacon);
+const _beaconPos = new THREE.Vector3();
+
 function updateHighlights(timeSec) {
   const pulse = 0.5 + 0.5 * Math.sin(timeSec * 6);
   Object.keys(locMap).forEach(id => {
@@ -3465,18 +3549,32 @@ function updateHighlights(timeSec) {
     const mat = item.mesh.material;
     if (id === selectedId) {
       mat.emissive.setHex(0x0284c7);
-      mat.emissiveIntensity = 0.65;
+      mat.emissiveIntensity = 0.58 + 0.32 * pulse;
     } else if (id === hoveredId) {
       mat.emissive.setHex(0xd97706);
       mat.emissiveIntensity = 0.55;
     } else if (searchMatches.has(id)) {
       mat.emissive.setHex(0x10b981);
       mat.emissiveIntensity = 0.35 + 0.45 * pulse;
+    } else if (heatMapActive && heatMapCache[id]) {
+      mat.emissive.setHex(heatMapCache[id].hex);
+      mat.emissiveIntensity = heatMapCache[id].intensity;
     } else {
       mat.emissive.copy(item.origEmissive);
       mat.emissiveIntensity = 0;
     }
   });
+  if (selectedId && locMap[selectedId] && locMap[selectedId].mesh) {
+    locMap[selectedId].mesh.getWorldPosition(_beaconPos);
+    focusBeacon.position.copy(_beaconPos);
+    focusBeacon.position.z += 0.06;
+    focusBeacon.lookAt(camera.position);
+    focusBeacon.scale.setScalar(0.92 + 0.18 * pulse);
+    focusBeacon.material.opacity = 0.45 + 0.45 * pulse;
+    focusBeacon.visible = true;
+  } else {
+    focusBeacon.visible = false;
+  }
 }
 
 function openInspector(id) {
@@ -3807,6 +3905,7 @@ window.__vicRefreshTruckQtyViews = function () {
   if (!$("catalog").classList.contains("hidden")) renderCatalog();
   if (!$("book").classList.contains("hidden")) renderBook();
   if (typeof window.__vicRefreshOpenScanSheet === "function") window.__vicRefreshOpenScanSheet();
+  if (heatMapActive) computeTruckHeatMap();
 };
 function gotoLoc(id) { closeCatalog(); if (drawers[id]) { selectDrawerLoc(id); return; } openInspector(id); goToCameraPreset(id.startsWith("CL") ? "closet" : "bulkhead"); }
 
@@ -3980,7 +4079,111 @@ function animate() {
 applyCameraPosition();
 animate();
 
+// ============================================================================
+// VIC PRO 3D UPGRADES: HEAT MAP, X-RAY CUTAWAY, GLB SCAN LOADER & iOS SCANNER
+// ============================================================================
+function findTruckLocByBarcode(rawCode) {
+  const norm = (window.VIC3DPro && window.VIC3DPro.normCode) || (v => String(v || "").replace(/[\s\-]/g, "").toLowerCase());
+  const c = norm(rawCode);
+  if (!c) return null;
+  // Expand via V10_THREE_ID_MAP (match old part #, 1500 matl #, or 3500 CCP #)
+  const candidates = new Set([c]);
+  if (window.V10_THREE_ID_MAP) {
+    Object.entries(window.V10_THREE_ID_MAP).forEach(([k, v]) => {
+      const nk = norm(k), nm = norm(v.mat1500), n3 = norm(v.id3500);
+      if (nk === c || nm === c || n3 === c) {
+        if (nk) candidates.add(nk);
+        if (nm) candidates.add(nm);
+        if (n3) candidates.add(n3);
+      }
+    });
+  }
+  // Exact drawer/location ID match (e.g. "B1", "A3", "CL2")
+  for (const id of Object.keys(DATA)) {
+    if (norm(id) === c) return id;
+  }
+  // Search inside DATA groups
+  for (const id of Object.keys(DATA)) {
+    const d = DATA[id];
+    if (!d || !Array.isArray(d.groups)) continue;
+    for (const g of d.groups) {
+      for (const line of (g[1] || [])) {
+        const blob = norm(line);
+        for (const cand of candidates) {
+          if (cand.length >= 4 && blob.includes(cand)) return id;
+        }
+      }
+    }
+  }
+  // Check decal book
+  if (typeof DECALS !== "undefined") {
+    for (const dec of DECALS) {
+      if (candidates.has(norm(dec.key))) return "BOOK";
+    }
+  }
+  return null;
+}
+
+function openTruckBarcodeScanner() {
+  if (!window.VIC3DPro || !window.VIC3DPro.scanner) return;
+  window.VIC3DPro.scanner.openModal({
+    title: "📷 Scan Truck Part Barcode",
+    hint: "Scans Part #, 1500 Matl #, or 3500 CCP # · Works offline on iPhone & iPad",
+    onCode: (code, statusEl) => {
+      const locId = findTruckLocByBarcode(code);
+      if (locId) {
+        searchMatches.clear();
+        searchMatches.add(locId);
+        if (locId === "BOOK") { openBook(); return true; }
+        if (locId.startsWith("CL")) toggleClosetDoors(true);
+        if (drawers[locId]) selectDrawerLoc(locId);
+        else { openInspector(locId); goToCameraPreset(locId.startsWith("CL") ? "closet" : "bulkhead"); }
+        return true;
+      }
+      if (statusEl) statusEl.textContent = `Not found on Truck: "${code}" — keep scanning or check Shop 133`;
+      return false;
+    }
+  });
+}
+
+(function wireTruck3DProToolbar() {
+  const scanBtn = document.getElementById("truck-scan-btn");
+  if (scanBtn) scanBtn.addEventListener("click", openTruckBarcodeScanner);
+
+  const heatBtn = document.getElementById("heatmap-btn");
+  const heatLeg = document.getElementById("heatmap-legend");
+  if (heatBtn) {
+    heatBtn.addEventListener("click", () => {
+      heatMapActive = !heatMapActive;
+      if (heatMapActive) computeTruckHeatMap();
+      if (heatLeg) heatLeg.classList.toggle("hidden", !heatMapActive);
+      heatBtn.textContent = heatMapActive ? "🔥 Heat Map: ON" : "🔥 Heat Map";
+      heatBtn.className = heatMapActive
+        ? "px-3 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 shadow-2xl transition"
+        : "px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-emerald-300 border border-slate-700/80 shadow-2xl transition";
+    });
+  }
+
+  const xrayBtn = document.getElementById("xray-btn");
+  if (xrayBtn) {
+    xrayBtn.addEventListener("click", () => {
+      xrayCutaway = !xrayCutaway;
+      xrayBtn.textContent = xrayCutaway ? "👁️ X-Ray: ON" : "👁️ X-Ray: Off";
+      xrayBtn.className = xrayCutaway
+        ? "px-3 py-2 rounded-2xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400 shadow-2xl transition"
+        : "px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-sky-300 border border-slate-700/80 shadow-2xl transition";
+    });
+  }
+
+  const glbBtn = document.getElementById("glb-model-btn");
+  if (glbBtn && window.VIC3DPro && window.VIC3DPro.glb) {
+    const glbMgr = window.VIC3DPro.glb.createManager({ scene, defaultY: 0, defaultTargetSize: 2.2, label: "Truck" });
+    glbBtn.addEventListener("click", () => glbMgr.toggleUI());
+  }
+})();
+
     window.truckAPI = {
+      openBarcodeScanner: openTruckBarcodeScanner,
       locations() {
         return Object.keys(DATA).filter(id => id !== "BOOK").map(id => ({
           id, title: DATA[id].title, sub: DATA[id].sub, status: DATA[id].status,
