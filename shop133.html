@@ -58,14 +58,13 @@ body.studio-pro #res div:hover,body.studio-pro #res div.act{background:#1e3a5f}
 #top button.xray-on{background:#0284c7;border-color:#0369a1;color:#fff;font-weight:700}
 #top button.walk-on{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
 body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
-#walkHud{position:fixed;left:12px;bottom:46px;display:none;flex-direction:column;gap:8px;z-index:11;background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid #38bdf8;border-radius:16px;padding:10px;backdrop-filter:blur(10px);box-shadow:0 12px 34px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:none}
-#walkHud .wh-aisles{display:flex;gap:5px;flex-wrap:wrap}
-#walkHud .wh-aisles button{padding:4px 8px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e2e8f0}
+#walkHud{position:fixed;left:8px;bottom:10px;display:none;flex-direction:column;gap:5px;z-index:11;background:rgba(15,23,42,.90);color:#f8fafc;border:1px solid #38bdf8;border-radius:13px;padding:7px 8px;width:170px;backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:none}
+#walkHud .wh-aisles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#walkHud .wh-aisles button{padding:4px 0;font-size:11px;font-weight:800;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;text-align:center}
 #walkHud .wh-aisles button:hover{background:#0284c7;border-color:#38bdf8;color:#fff}
-#walkHud .wh-pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:5px;justify-content:center}
-#walkHud .wh-pad button{padding:0;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none}
+#walkHud .wh-pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,30px);gap:4px}
+#walkHud .wh-pad button{padding:0;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none}
 #walkHud .wh-pad button:active,#walkHud .wh-pad button.held{background:#0284c7;border-color:#7dd3fc}
-#walkHud .wh-tip{font-size:11px;color:#94a3b8;text-align:center}
 #heatLeg{position:fixed;left:10px;bottom:44px;display:none;z-index:7;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:7px 12px;font-size:12px;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #heatLeg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
 #pickHud{position:fixed;right:12px;top:calc(var(--top-h,56px) + 10px);width:min(92vw,340px);max-height:calc(100vh - var(--top-h,56px) - 70px);display:none;flex-direction:column;z-index:12;background:rgba(15,23,42,.96);color:#f8fafc;border:1px solid #f59e0b;border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(10px)}
@@ -98,22 +97,21 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
 <div id="res"></div><div id="leg"></div><button id="legTab" type="button">📂 Sections</button>
 <div id="heatLeg"><b>🔥 Stock Heat Map:</b><span><i style="background:#10b981"></i>Stocked (3+)</span><span><i style="background:#f59e0b"></i>Low (1–2)</span><span><i style="background:#ef4444"></i>Out / Restock</span></div>
 <div id="walkHud">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px"><b>🚶 Row Walk</b><div style="display:flex;gap:4px"><button id="whFace" type="button" style="padding:3px 8px;font-size:11px;font-weight:700;border-radius:7px;border:1px solid #10b981;background:#065f46;color:#fff" title="Snap view straight at the shelves">🎯 Face Row</button><button id="whExit" type="button" style="padding:3px 8px;font-size:11px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#cbd5e1">Exit</button></div></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px"><b>🚶 Walk</b><div style="display:flex;gap:3px"><button id="whFace" type="button" style="padding:2px 6px;font-size:10px;font-weight:700;border-radius:6px;border:1px solid #10b981;background:#065f46;color:#fff" title="Snap view straight at the shelves">🎯</button><button id="whExit" type="button" style="padding:2px 6px;font-size:10px;font-weight:700;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#cbd5e1" title="Exit Walk Mode">✕</button></div></div>
   <div class="wh-aisles">
-    <button type="button" data-aisle="1">Row 1 (U1–6)</button>
-    <button type="button" data-aisle="2">Row 2 (U7–12)</button>
-    <button type="button" data-aisle="3">Row 3 (U13–18)</button>
-    <button type="button" data-aisle="4">Row 4 (U19–20)</button>
+    <button type="button" data-aisle="1" title="Row 1 (U1–U6)">R1</button>
+    <button type="button" data-aisle="2" title="Row 2 (U7–U12)">R2</button>
+    <button type="button" data-aisle="3" title="Row 3 (U13–U18)">R3</button>
+    <button type="button" data-aisle="4" title="Row 4 (U19–U20)">R4</button>
   </div>
   <div class="wh-pad">
     <button type="button" data-move="tl" title="Look Left">↺</button>
-    <button type="button" data-move="fwd" title="Step Closer to Shelf">▲</button>
+    <button type="button" data-move="fwd" title="Step Closer">▲</button>
     <button type="button" data-move="tr" title="Look Right">↻</button>
-    <button type="button" data-move="left" title="Walk Left Along Row">◀</button>
-    <button type="button" data-move="back" title="Step Back from Shelf">▼</button>
-    <button type="button" data-move="right" title="Walk Right Along Row">▶</button>
+    <button type="button" data-move="left" title="Walk Left">◀</button>
+    <button type="button" data-move="back" title="Step Back">▼</button>
+    <button type="button" data-move="right" title="Walk Right">▶</button>
   </div>
-  <div class="wh-tip">◀/▶ walks along row · ▲/▼ closer/back · Drag to look</div>
 </div>
 <div id="pickHud"><div class="ph-hd"><b id="pickTitle">📋 Restock Pick-List</b><button id="pickClose" type="button">✕</button></div><div class="ph-body" id="pickBody"></div></div>
 <div id="tip" class="card"></div><div id="foc"></div>
@@ -397,7 +395,8 @@ function enterWalkMode(x,z,yaw,pitch,rowNum){
   bAisleBtn.classList.add('walk-on');
   bAisleBtn.textContent='🚶 Walking (Exit)';
   walkHud.style.display='flex';
-  if(helpEl)helpEl.textContent='Row Walk: ◀/▶ or A/D slides straight along the row facing the bins · ▲/▼ or Scroll steps closer/back · Tap Row 1–4 to switch aisles';
+  if(typeof window.__shopSetTopHidden==='function')window.__shopSetTopHidden(true);
+  if(typeof setLegVisible==='function')setLegVisible(false);
 }
 function exitWalkMode(){
   if(!fpMode)return;
@@ -407,7 +406,7 @@ function exitWalkMode(){
   bAisleBtn.classList.remove('walk-on');
   bAisleBtn.textContent='🚶 Walk Aisles';
   walkHud.style.display='none';
-  if(helpEl)helpEl.textContent='Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog';
+  if(typeof window.__shopSetTopHidden==='function')window.__shopSetTopHidden(false);
 }
 function jumpToAisle(n){
   // Stand a comfortable step back from the bins facing straight at the inventory in that row!
@@ -787,6 +786,7 @@ loadPhotos();place();loop();
  let topHidden=false;
  const syncTop=()=>{if(!topEl)return;const h=topHidden?0:Math.ceil(topEl.getBoundingClientRect().height);document.documentElement.style.setProperty('--top-h',h+'px')};
  const setTopHidden=(hide)=>{topHidden=!!hide;if(topEl)topEl.style.display=topHidden?'none':'flex';if(showTab)showTab.style.display=topHidden?'block':'none';syncTop()};
+ window.__shopSetTopHidden=setTopHidden;
  if(hideBtn)hideBtn.onclick=()=>setTopHidden(true);
  if(showTab)showTab.onclick=()=>setTopHidden(false);
  syncTop();window.addEventListener('resize',syncTop);if(window.ResizeObserver)new ResizeObserver(syncTop).observe(topEl);
