@@ -333,7 +333,7 @@ const sl=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.7),new THREE.MeshBasicMater
 const pickBeaconGroup=new THREE.Group();S.add(pickBeaconGroup);
 // ---------- camera (Orbit Mode + Face-the-Inventory Row Walk Mode with Solid Shelf Collision)
 let th=0,ph_=1.05,dist=21,tgt=new THREE.Vector3(0,1.3,4.4),goal=null;
-let fpMode=false,fpPos=new THREE.Vector3(-7.8,1.48,3.15),fpYaw=0,fpPitch=-0.02,fpGoal=null;
+let fpMode=false,fpPos=new THREE.Vector3(-7.8,1.48,3.55),fpYaw=0,fpPitch=-0.02,fpGoal=null;
 let fpCurrentRow=1;
 const padHeld={fwd:false,back:false,left:false,right:false,tl:false,tr:false};
 const walkHud=document.getElementById('walkHud');
@@ -344,7 +344,7 @@ const helpEl=document.getElementById('help');
 // Solid shelving unit collision boxes (prevent ever walking through racks!)
 const shelfBoxes=units.map(u=>({
   minX:u.gx-W/2-0.46,maxX:u.gx+W/2+0.46,
-  minZ:u.gz-D/2-0.52,maxZ:u.gz+D/2+0.52
+  minZ:u.gz-D/2-0.30,maxZ:u.gz+D/2+0.50
 }));
 function hitsShelf(x,z){
   for(let i=0;i<shelfBoxes.length;i++){
@@ -381,6 +381,7 @@ function markActiveRowBtn(n){
 }
 function enterWalkMode(x,z,yaw,pitch,rowNum){
   fpMode=true;goal=null;
+  cam.fov=58;cam.updateProjectionMatrix();
   if(x!==undefined)fpPos.set(x,1.48,z);
   if(yaw!==undefined)fpYaw=yaw;
   if(pitch!==undefined)fpPitch=pitch;
@@ -395,6 +396,7 @@ function enterWalkMode(x,z,yaw,pitch,rowNum){
 function exitWalkMode(){
   if(!fpMode)return;
   fpMode=false;fpGoal=null;
+  cam.fov=50;cam.updateProjectionMatrix();
   Object.keys(padHeld).forEach(k=>padHeld[k]=false);
   bAisleBtn.classList.remove('walk-on');
   bAisleBtn.textContent='🚶 Walk Aisles';
@@ -402,12 +404,12 @@ function exitWalkMode(){
   if(helpEl)helpEl.textContent='Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog';
 }
 function jumpToAisle(n){
-  // Stand at a comfortable 2.85m in front of the bin faces, already looking dead-straight at the inventory in that row!
+  // Stand a comfortable step back from the bins facing straight at the inventory in that row!
   const rowCfg={
-    1:{x:-7.8,z:3.15},
-    2:{x:-7.8,z:7.55},
-    3:{x:-7.8,z:11.95},
-    4:{x:-7.8,z:16.25}
+    1:{x:-7.8,z:3.55},
+    2:{x:-7.8,z:7.95},
+    3:{x:-7.8,z:12.35},
+    4:{x:-7.8,z:16.75}
   };
   const cfg=rowCfg[n]||rowCfg[1];
   markActiveRowBtn(n);
@@ -425,7 +427,7 @@ function place(){
 }
 function fly(t,d,a,b){exitWalkMode();goal={t:t.clone(),d,a,b}}
 function overview(){fly(new THREE.Vector3(0,1.3,4.4),21,0,1.05)}
-function aisle(){if(fpMode){overview()}else{enterWalkMode(-7.8,3.15,0,-0.02,1)}}
+function aisle(){if(fpMode){overview()}else{enterWalkMode(-7.8,3.55,0,-0.02,1)}}
 document.getElementById('bOver').onclick=overview;document.getElementById('bAisle').onclick=aisle;
 document.getElementById('whExit').onclick=overview;
 if(whFaceBtn){
