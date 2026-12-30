@@ -91,7 +91,7 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
 <div id="res"></div><div id="leg"></div>
 <div id="heatLeg"><b>🔥 Stock Heat Map:</b><span><i style="background:#10b981"></i>Stocked (3+)</span><span><i style="background:#f59e0b"></i>Low (1–2)</span><span><i style="background:#ef4444"></i>Out / Restock</span></div>
 <div id="walkHud">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px"><b>🚶 Store Walk Mode</b><button id="whExit" type="button" style="padding:3px 8px;font-size:11px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#cbd5e1">Exit</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px"><b>🚶 Store Walk Mode</b><div style="display:flex;gap:4px"><button id="whLock" type="button" style="padding:3px 8px;font-size:11px;font-weight:700;border-radius:7px;border:1px solid #10b981;background:#065f46;color:#fff" title="Keep walking dead-straight down the aisle while looking left/right at bins">🔒 Straight Aisle</button><button id="whExit" type="button" style="padding:3px 8px;font-size:11px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#cbd5e1">Exit</button></div></div>
   <div class="wh-aisles">
     <button type="button" data-aisle="1">Aisle 1</button>
     <button type="button" data-aisle="2">Aisle 2</button>
@@ -100,13 +100,13 @@ body.studio-pro #top button.walk-on{background:#0284c7;border-color:#38bdf8;colo
   </div>
   <div class="wh-pad">
     <button type="button" data-move="tl" title="Turn Left">↺</button>
-    <button type="button" data-move="fwd" title="Walk Forward">▲</button>
+    <button type="button" data-move="fwd" title="Walk Straight Down Aisle">▲</button>
     <button type="button" data-move="tr" title="Turn Right">↻</button>
-    <button type="button" data-move="left" title="Sidestep Left">◀</button>
-    <button type="button" data-move="back" title="Walk Back">▼</button>
-    <button type="button" data-move="right" title="Sidestep Right">▶</button>
+    <button type="button" data-move="left" title="Step Left / Closer to Shelf">◀</button>
+    <button type="button" data-move="back" title="Walk Straight Back">▼</button>
+    <button type="button" data-move="right" title="Step Right / Back from Shelf">▶</button>
   </div>
-  <div class="wh-tip">Drag to look around · WASD / Pad / Scroll to walk</div>
+  <div class="wh-tip">Drag to look around · ▲/▼ or Scroll walks straight down aisle</div>
 </div>
 <div id="pickHud"><div class="ph-hd"><b id="pickTitle">📋 Restock Pick-List</b><button id="pickClose" type="button">✕</button></div><div class="ph-body" id="pickBody"></div></div>
 <div id="help">Drag = look · Right-drag/Shift-drag or WASD = move · Scroll = zoom · Hover = photo + barcodes · Click = zoom to bin · Double-click = photo catalog</div>
@@ -236,14 +236,54 @@ units.forEach((u,k)=>{const g=new THREE.Group();g.position.set((k%6-2.5)*(W+.45)
 const hl=new THREE.Mesh(new THREE.BoxGeometry(.58,.38,.68),new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.45}));hl.visible=false;S.add(hl);
 const sl=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.7),new THREE.MeshBasicMaterial({color:0x00d26a,transparent:true,opacity:.5}));sl.visible=false;S.add(sl);
 const pickBeaconGroup=new THREE.Group();S.add(pickBeaconGroup);
-// ---------- camera (Orbit Mode + True First-Person Store Walk Mode)
+// ---------- camera (Orbit Mode + True First-Person Store Walk Mode with Straight Aisle Rail & Shelf Collision)
 let th=0,ph_=1.05,dist=21,tgt=new THREE.Vector3(0,1.3,4.4),goal=null;
-let fpMode=false,fpPos=new THREE.Vector3(-11.8,1.62,2.2),fpYaw=-Math.PI/2+0.18,fpPitch=-0.04,fpGoal=null;
+let fpMode=false,fpPos=new THREE.Vector3(-11.6,1.62,2.2),fpYaw=-Math.PI/2,fpPitch=-0.02,fpGoal=null;
+let fpAisleLock=true,fpAisleDir=1;
 const padHeld={fwd:false,back:false,left:false,right:false,tl:false,tr:false};
 const walkHud=document.getElementById('walkHud');
 const bAisleBtn=document.getElementById('bAisle');
+const whLockBtn=document.getElementById('whLock');
 const helpEl=document.getElementById('help');
 
+// Solid shelving unit collision boxes (prevent ever walking through racks!)
+const shelfBoxes=units.map(u=>({
+  minX:u.gx-W/2-0.46,maxX:u.gx+W/2+0.46,
+  minZ:u.gz-D/2-0.52,maxZ:u.gz+D/2+0.52
+}));
+function hitsShelf(x,z){
+  for(let i=0;i<shelfBoxes.length;i++){
+    const b=shelfBoxes[i];
+    if(x>b.minX&&x<b.maxX&&z>b.minZ&&z<b.maxZ)return true;
+  }
+  return false;
+}
+function tryMoveWalk(dx,dz){
+  const nx=Math.max(-15.8,Math.min(15.8,fpPos.x+dx));
+  const nz=Math.max(-0.5,Math.min(17.2,fpPos.z+dz));
+  if(!hitsShelf(nx,fpPos.z))fpPos.x=nx;
+  if(!hitsShelf(fpPos.x,nz))fpPos.z=nz;
+  fpPos.y=1.62;
+}
+function updateAisleDirFromYaw(){
+  const fx=-Math.sin(fpYaw);
+  if(fx>0.28)fpAisleDir=1;
+  else if(fx<-0.28)fpAisleDir=-1;
+}
+function walkStep(forwardAmt,strafeAmt){
+  updateAisleDirFromYaw();
+  const inRowSpan=Math.abs(fpPos.x)<=11.9;
+  if(fpAisleLock&&inRowSpan){
+    // Walk dead-straight along the aisle (X axis) even while turning your head left/right to inspect bins!
+    const dx=fpAisleDir*forwardAmt;
+    // Left/Right sidestep moves across the aisle width relative to walking direction (stopped cleanly by shelf collision)
+    const dz=fpAisleDir*strafeAmt;
+    tryMoveWalk(dx,dz);
+  }else{
+    const fx=-Math.sin(fpYaw),fz=-Math.cos(fpYaw),rx=Math.cos(fpYaw),rz=-Math.sin(fpYaw);
+    tryMoveWalk(fx*forwardAmt+rx*strafeAmt,fz*forwardAmt+rz*strafeAmt);
+  }
+}
 function clampWalkPos(){
   fpPos.x=Math.max(-15.8,Math.min(15.8,fpPos.x));
   fpPos.z=Math.max(-0.5,Math.min(17.2,fpPos.z));
@@ -254,12 +294,13 @@ function enterWalkMode(x,z,yaw,pitch){
   if(x!==undefined)fpPos.set(x,1.62,z);
   if(yaw!==undefined)fpYaw=yaw;
   if(pitch!==undefined)fpPitch=pitch;
+  updateAisleDirFromYaw();
   clampWalkPos();
   fpGoal=null;
   bAisleBtn.classList.add('walk-on');
   bAisleBtn.textContent='🚶 Walking (Exit)';
   walkHud.style.display='flex';
-  if(helpEl)helpEl.textContent='Walk Mode: Drag to look around like in a store · WASD / Arrows / Scroll / Pad to walk · Tap any bin to inspect';
+  if(helpEl)helpEl.textContent='Walk Mode: Drag to look left/right at bins · W/S, ▲/▼, or Scroll walks straight down the aisle without hitting shelves';
 }
 function exitWalkMode(){
   if(!fpMode)return;
@@ -273,8 +314,9 @@ function exitWalkMode(){
 function jumpToAisle(n){
   const zMap={1:2.2,2:6.6,3:11.0,4:15.3};
   const z=zMap[n]||2.2;
-  if(!fpMode)enterWalkMode(-11.8,z,-Math.PI/2+0.16,-0.03);
-  else fpGoal={pos:new THREE.Vector3(-11.8,1.62,z),yaw:-Math.PI/2+0.16,pitch:-0.03};
+  fpAisleDir=1;
+  if(!fpMode)enterWalkMode(-11.6,z,-Math.PI/2,-0.02);
+  else fpGoal={pos:new THREE.Vector3(-11.6,1.62,z),yaw:-Math.PI/2,pitch:-0.02};
 }
 function place(){
   if(fpMode){
@@ -287,9 +329,17 @@ function place(){
 }
 function fly(t,d,a,b){exitWalkMode();goal={t:t.clone(),d,a,b}}
 function overview(){fly(new THREE.Vector3(0,1.3,4.4),21,0,1.05)}
-function aisle(){if(fpMode){overview()}else{enterWalkMode(-11.8,2.2,-Math.PI/2+0.18,-0.04)}}
+function aisle(){if(fpMode){overview()}else{fpAisleDir=1;enterWalkMode(-11.6,2.2,-Math.PI/2,-0.02)}}
 document.getElementById('bOver').onclick=overview;document.getElementById('bAisle').onclick=aisle;
 document.getElementById('whExit').onclick=overview;
+if(whLockBtn){
+  whLockBtn.onclick=()=>{
+    fpAisleLock=!fpAisleLock;
+    whLockBtn.textContent=fpAisleLock?'🔒 Straight Aisle':'🔓 Free Roam';
+    whLockBtn.style.background=fpAisleLock?'#065f46':'#1e293b';
+    whLockBtn.style.borderColor=fpAisleLock?'#10b981':'#475569';
+  };
+}
 walkHud.querySelectorAll('[data-aisle]').forEach(b=>b.onclick=()=>jumpToAisle(Number(b.dataset.aisle)));
 walkHud.querySelectorAll('[data-move]').forEach(b=>{
   const k=b.dataset.move;
@@ -312,18 +362,18 @@ window.addEventListener('blur',()=>{drag=null;Object.keys(padHeld).forEach(k=>pa
 el.onpointermove=e=>{if(drag&&e.pointerType==='mouse'&&e.buttons===0){drag=null}if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(fpMode){
     if(drag.pan){
-      const rx=Math.cos(fpYaw),rz=-Math.sin(fpYaw);
-      fpPos.x-=dx*rx*.009;fpPos.z-=dx*rz*.009;clampWalkPos();
+      walkStep(0,-dx*.009);
     }else{
       fpYaw+=dx*.0042;
       fpPitch=Math.max(-1.05,Math.min(1.05,fpPitch+dy*.0036));
+      updateAisleDirFromYaw();
     }
     hover(null,e);return;
   }
   if(drag.pan){const k=dist*.0017;tgt.x+=-dx*Math.cos(th)*k-dy*Math.sin(th)*k;tgt.z+=dx*Math.sin(th)*k-dy*Math.cos(th)*k}else{th-=dx*.005;ph_=Math.max(.15,Math.min(1.52,ph_-dy*.005))}hover(null,e);return}
  hover(pick(e),e)};
 el.addEventListener('mousemove',e=>{if(!drag)hover(pick(e),e)});
-el.onwheel=e=>{e.preventDefault();if(fpMode){fpGoal=null;const step=-Math.sign(e.deltaY)*Math.min(.75,Math.abs(e.deltaY)*.0045+.18);fpPos.x+=-Math.sin(fpYaw)*step;fpPos.z+=-Math.cos(fpYaw)*step;clampWalkPos();return}dist=Math.max(1.6,Math.min(40,dist*(1+e.deltaY*.001)));goal=null};
+el.onwheel=e=>{e.preventDefault();if(fpMode){fpGoal=null;const step=-Math.sign(e.deltaY)*Math.min(.75,Math.abs(e.deltaY)*.0045+.18);walkStep(step,0);return}dist=Math.max(1.6,Math.min(40,dist*(1+e.deltaY*.001)));goal=null};
 el.ondblclick=e=>{const p=pick(e);if(p)openCat(p.unit,p)};
 const keys={};onkeydown=e=>{if(e.target.tagName=='INPUT')return;if(cat.style.display=='block'){if(e.key=='Escape')closeCat();return}if(/^[0-9]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey){q.focus();return}if(e.key=='/'){e.preventDefault();q.focus();return}keys[e.key.toLowerCase()]=1;if(e.key=='Escape')closeCat()};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const syncCanvasSize=()=>{const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight;if(w&&h){R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}};onresize=syncCanvasSize;setTimeout(syncCanvasSize,120);
@@ -436,15 +486,15 @@ document.getElementById('cx').onclick=closeCat;document.getElementById('pv').onc
 function loop(){requestAnimationFrame(loop);
  if(fpMode){
   const wsp=.095,tsp=.032;
-  const fx=-Math.sin(fpYaw),fz=-Math.cos(fpYaw),rx=Math.cos(fpYaw),rz=-Math.sin(fpYaw);
-  let movedWalk=false;
-  if(keys.w||keys.arrowup||padHeld.fwd){fpPos.x+=fx*wsp;fpPos.z+=fz*wsp;movedWalk=true}
-  if(keys.s||keys.arrowdown||padHeld.back){fpPos.x-=fx*wsp;fpPos.z-=fz*wsp;movedWalk=true}
-  if(keys.a||keys.arrowleft||padHeld.left){fpPos.x-=rx*wsp;fpPos.z-=rz*wsp;movedWalk=true}
-  if(keys.d||keys.arrowright||padHeld.right){fpPos.x+=rx*wsp;fpPos.z+=rz*wsp;movedWalk=true}
-  if(keys.q||padHeld.tl){fpYaw+=tsp;movedWalk=true}
-  if(keys.e||padHeld.tr){fpYaw-=tsp;movedWalk=true}
-  if(movedWalk){fpGoal=null;clampWalkPos()}
+  let fwd=0,str=0,movedWalk=false;
+  if(keys.w||keys.arrowup||padHeld.fwd){fwd+=wsp;movedWalk=true}
+  if(keys.s||keys.arrowdown||padHeld.back){fwd-=wsp;movedWalk=true}
+  if(keys.a||keys.arrowleft||padHeld.left){str-=wsp;movedWalk=true}
+  if(keys.d||keys.arrowright||padHeld.right){str+=wsp;movedWalk=true}
+  if(keys.q||padHeld.tl){fpYaw+=tsp;updateAisleDirFromYaw();movedWalk=true}
+  if(keys.e||padHeld.tr){fpYaw-=tsp;updateAisleDirFromYaw();movedWalk=true}
+  if(fwd||str)walkStep(fwd,str);
+  if(movedWalk)fpGoal=null;
   if(fpGoal){
    fpPos.lerp(fpGoal.pos,.11);
    const dyaw=((fpGoal.yaw-fpYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
