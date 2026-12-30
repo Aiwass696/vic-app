@@ -184,17 +184,62 @@ dl.shadow.camera.left=-20;dl.shadow.camera.right=20;dl.shadow.camera.top=18;dl.s
 S.add(dl);
 const rimLight=new THREE.DirectionalLight(0x93c5fd,.42);rimLight.position.set(-12,10,-8);S.add(rimLight);
 
-// Overhead Industrial LED High-Bay Light Fixtures
+// Overhead Industrial Warehouse Ceiling Beams & Glowing Suspended LED High-Bay Fixtures
+// Auto-hides when camera is above roof height (Overview / Top view) so it never blocks bird's-eye views!
 const bayLightGroup=new THREE.Group();
-const bayHousingMat=new THREE.MeshStandardMaterial({color:0x334155,metalness:.75,roughness:.35});
-const bayLensMat=new THREE.MeshBasicMaterial({color:0xe0f2fe});
-[-10,-3.3,3.3,10].forEach(bx=>{
-  [1.6,7.4,13.2].forEach(bz=>{
-    const h=new THREE.Mesh(new THREE.BoxGeometry(1.9,.08,.34),bayHousingMat);h.position.set(bx,3.92,bz);bayLightGroup.add(h);
-    const l=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.24),bayLensMat);l.rotation.x=Math.PI/2;l.position.set(bx,3.875,bz);bayLightGroup.add(l);
+const bayFloorPools=new THREE.Group();
+const beamMat=new THREE.MeshStandardMaterial({color:0x1e293b,metalness:.72,roughness:.42});
+const hoodMat=new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.78,roughness:.32});
+const rodMat=new THREE.MeshStandardMaterial({color:0x64748b,metalness:.85,roughness:.25});
+const tubeMat=new THREE.MeshBasicMaterial({color:0xfffdf2});
+function makeGlowTex(inner,mid){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,64);
+  gr.addColorStop(0,inner);gr.addColorStop(.4,mid);gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(c);
+}
+const ledAuraMat=new THREE.MeshBasicMaterial({map:makeGlowTex('rgba(255,252,235,0.85)','rgba(224,242,254,0.28)'),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const floorPoolMat=new THREE.MeshBasicMaterial({map:makeGlowTex('rgba(241,248,255,0.16)','rgba(186,230,253,0.06)'),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+const beamGeo=new THREE.BoxGeometry(34,.11,.14);
+const rodGeo=new THREE.CylinderGeometry(.012,.012,.38,6);
+const hoodGeo=new THREE.BoxGeometry(1.72,.055,.36);
+const rimLipGeo=new THREE.BoxGeometry(1.76,.035,.03);
+const tubeGeo=new THREE.CylinderGeometry(.024,.024,1.56,8);
+const auraGeo=new THREE.PlaneGeometry(2.8,1.35);
+const poolGeo=new THREE.PlaneGeometry(6.2,3.4);
+
+[2.2,6.6,11.0,15.2].forEach(bz=>{
+  // Steel overhead ceiling joist spanning left-to-right across the aisle
+  const beam=new THREE.Mesh(beamGeo,beamMat);beam.position.set(0,3.96,bz);bayLightGroup.add(beam);
+  [-9.8,-3.3,3.3,9.8].forEach(bx=>{
+    const fix=new THREE.Group();fix.position.set(bx,3.62,bz);
+    // Two slender steel suspension rods connecting fixture to overhead beam
+    [-0.65,0.65].forEach(rx=>{const rod=new THREE.Mesh(rodGeo,rodMat);rod.position.set(rx,.18,0);fix.add(rod)});
+    // Sleek industrial reflector housing + side shrouds
+    const hood=new THREE.Mesh(hoodGeo,hoodMat);hood.position.set(0,.03,0);fix.add(hood);
+    [-0.175,0.175].forEach(sz=>{const lip=new THREE.Mesh(rimLipGeo,hoodMat);lip.position.set(0,-.005,sz);fix.add(lip)});
+    // Twin luminous LED tubes recessed under the reflector
+    [-0.075,0.075].forEach(tz=>{
+      const tube=new THREE.Mesh(tubeGeo,tubeMat);
+      tube.rotation.z=Math.PI/2;tube.position.set(0,-.012,tz);fix.add(tube);
+    });
+    // Soft luminous glow halo right under the fixture
+    const aura=new THREE.Mesh(auraGeo,ledAuraMat);
+    aura.rotation.x=Math.PI/2;aura.position.set(0,-.04,0);fix.add(aura);
+    bayLightGroup.add(fix);
+
+    // Subtle soft pool of light cast onto the epoxy aisle floor below
+    const pool=new THREE.Mesh(poolGeo,floorPoolMat);
+    pool.rotation.x=-Math.PI/2;pool.position.set(bx,.014,bz);bayFloorPools.add(pool);
   });
 });
+// Real warm-white aisle fill lights so shelves & bins catch natural overhead highlights
+[[-6.5,2.2],[6.5,2.2],[-6.5,11.0],[6.5,11.0]].forEach(([lx,lz])=>{
+  const pl=new THREE.PointLight(0xfffbeb,.42,16,1.6);pl.position.set(lx,3.45,lz);bayFloorPools.add(pl);
+});
 S.add(bayLightGroup);
+S.add(bayFloorPools);
 
 const epoxyTex=(window.VIC3DPro&&window.VIC3DPro.textures)?window.VIC3DPro.textures.shopEpoxyFloor(12,7):null;
 const floorMatPro=new THREE.MeshStandardMaterial({color:0x4b5563,map:epoxyTex?epoxyTex.map:null,bumpMap:epoxyTex?epoxyTex.bumpMap:null,bumpScale:.012,roughness:.44,metalness:.22});
@@ -506,7 +551,10 @@ function loop(){requestAnimationFrame(loop);
   pickMat.emissiveIntensity=.55+.45*Math.sin(t/210);
   pickBeaconGroup.children.forEach((b,idx)=>{if(b.userData.ring){b.scale.setScalar(1+.22*Math.sin(t/220+idx))}});
  }
- sl.scale.setScalar(1+.07*Math.sin(t/180));place();R.render(S,cam)}
+ sl.scale.setScalar(1+.07*Math.sin(t/180));place();
+ bayLightGroup.visible=shopStudioPro&&!shopXrayOn&&(fpMode||cam.position.y<3.85);
+ bayFloorPools.visible=shopStudioPro;
+ R.render(S,cam)}
 const pf=document.getElementById('pf'),rf=document.getElementById('rf');
 pf.onchange=async()=>{const f=pf.files[0];if(!f||!pendingP)return;try{await savePhoto(pendingP.no,await toJpeg(f))}catch(e){alert('Could not read that photo.')}};
 document.getElementById('bBack').onclick=backup;document.getElementById('bRest').onclick=()=>{rf.value='';rf.click()};
@@ -523,7 +571,8 @@ function applyShopStudio(isPro){
  S.background=new THREE.Color(isPro?0x0b111a:0xdfe6ec);
  S.environment=isPro?shopEnvTex:null;
  R.toneMappingExposure=isPro?1.18:1.0;
- bayLightGroup.visible=isPro;
+ bayLightGroup.visible=isPro&&!shopXrayOn&&(fpMode||cam.position.y<3.85);
+ bayFloorPools.visible=isPro;
  rimLight.visible=isPro;
  ambLight.intensity=isPro?.55:.88;
  dl.intensity=isPro?.95:.55;
