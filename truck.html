@@ -1619,12 +1619,15 @@ function closeDrawers() {
   Object.keys(drawers).forEach(k => { drawers[k].target = 0; });
   openDrawerId = null;
 }
+function shortestTheta(cur, target) {
+  return cur + (((target - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+}
 function setCamZoom(tx, ty, tz, radius, phi, theta = 0) {
   walkMode = false; forceHideWalls = false; rotateOverride = false;
   camState.targetGoal.set(tx, ty, tz);
   camState.sphericalGoal.radius = radius;
   camState.sphericalGoal.phi = phi;
-  camState.sphericalGoal.theta = theta;
+  camState.sphericalGoal.theta = shortestTheta(camState.spherical.theta, theta);
   camState.isTweening = true;
   document.querySelectorAll(".cam-btn").forEach(btn => {
     btn.className = "cam-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition";
@@ -1657,12 +1660,13 @@ function zoomToCabinet(letter) {
   setCamZoom(tx, c.h * 0.52, c.group.position.z + c.d / 2 + 0.05, radius, phi, theta);
 }
 // Single entry point used by taps, search, the catalog and the organizer
-function selectDrawerLoc(id) {
+// Direct 3D clicks open/inspect right where you are (no camera yank); pass shouldZoom=true only for explicit search/catalog jumps
+function selectDrawerLoc(id, shouldZoom = false) {
   if (!drawers[id]) { openInspector(id); return; }
   if (openDrawerId === id && selectedId === id) { closeDrawers(); return; }   // tapping an open drawer slides it shut
   openInspector(id);
   openDrawer(id);
-  zoomToDrawer(id);
+  if (shouldZoom) zoomToDrawer(id);
 }
 function organizerRow(id) {
   return `<button type="button" data-organizer="${id}" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold border border-emerald-500/70 transition">Open organizer · compartments, quantities, photos &amp; labels</button>`;
@@ -2021,7 +2025,18 @@ function buildDriverSideCloset() {
     tagMesh.position.set(cDepth / 2 - 0.018, sh.y + 0.026, 0);
     closetGroup.add(tagMesh);
 
+    // Generous invisible shelf-bay hit zone so clicking anywhere in CL1/CL2/CL3 opens that shelf cleanly (never hits anything behind it)
+    const hitBay = new THREE.Mesh(
+      new THREE.BoxGeometry(cDepth - 0.05, 0.44, cWidth - 0.06),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitBay.position.set(0, sh.y + 0.22, 0);
+    closetGroup.add(hitBay);
+
     registerInteractive(sh.id, shelfMesh);
+    tagMesh.userData.locId = sh.id;
+    hitBay.userData.locId = sh.id;
+    interactables.push(tagMesh, hitBay);
   });
 
   // Hinged Double Doors
@@ -2044,7 +2059,9 @@ function buildDriverSideCloset() {
   const clBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.056), new THREE.MeshBasicMaterial({ map: clTex, toneMapped: false }));
   clBadge.rotation.y = Math.PI / 2;
   clBadge.position.set(0.015, doorH / 2 - 0.14, doorW * 0.5);
+  clBadge.userData.isClosetDoor = true;
   leftDoorPivot.add(clBadge);
+  interactables.push(clBadge);
 
   closetGroup.add(leftDoorPivot);
 
@@ -3299,17 +3316,17 @@ function openBulkheadFormModal(id) {
   modal.classList.remove("hidden");
 }
 
-// Closet View: camera outside the curb side looking at the driver-side closet (doors open automatically)
-CAMERA_PRESETS.closet = { target: new THREE.Vector3(-0.85, 0.85, 0.55), radius: 3.3, phi: Math.PI * 0.44, theta: Math.PI / 2 };
+// Closet View: clean, unobstructed view into the driver-side closet with full normal 360° orbit & zoom
+CAMERA_PRESETS.closet = { target: new THREE.Vector3(-0.78, 0.88, 0.55), radius: 3.1, phi: Math.PI * 0.45, theta: Math.PI / 2 };
 
 // Walk Closet Wall: stand inside the truck facing the closet; dragging left/right steps sideways along the wall.
-CAMERA_PRESETS.walk = { target: new THREE.Vector3(-0.9, 0.85, 0.55), radius: 2.0, phi: Math.PI * 0.5, theta: Math.PI / 2 };
+CAMERA_PRESETS.walk = { target: new THREE.Vector3(-0.85, 0.88, 0.55), radius: 2.15, phi: Math.PI * 0.49, theta: Math.PI / 2 };
 let walkMode = false;
 let strafeDrag = false; // decided when a drag starts, so the drag never changes behavior midway
-// True when the camera is on the curb side looking straight at the closet wall
-let rotateOverride = false; // user chose to rotate while facing the closet wall; clears when the view turns away
-function inClosetZone() { return walkMode || Math.sin(camState.sphericalGoal.theta) > 0.9; }
-function facingCloset() { return !rotateOverride && inClosetZone(); }
+let rotateOverride = false; // user chose to rotate while in Walk Closet Wall mode
+// Only activate slide-along-wall when the user explicitly clicked "Walk Closet Wall" (never hijack normal orbiting!)
+function inClosetZone() { return walkMode; }
+function facingCloset() { return !rotateOverride && walkMode; }
 let hintState = "";
 function updateSlideHint() {
   const inZone = inClosetZone();
@@ -3684,10 +3701,11 @@ function handleSelectTap(clientX, clientY) {
     const obj = hits[0].object;
     if (obj.userData.isClosetDoor) {
       toggleClosetDoors();
+    } else if (obj.userData.locId) {
+      // Direct 3D clicks open/inspect cleanly right where you are (never pull or yank the camera!)
+      selectDrawerLoc(obj.userData.locId, false);
     } else if (obj.userData.cabinetId) {
       zoomToCabinet(obj.userData.cabinetId);
-    } else if (obj.userData.locId) {
-      selectDrawerLoc(obj.userData.locId);
     }
   }
 }
@@ -3717,7 +3735,7 @@ function goToCameraPreset(key) {
   camState.targetGoal.copy(p.target);
   camState.sphericalGoal.radius = p.radius;
   camState.sphericalGoal.phi = p.phi;
-  camState.sphericalGoal.theta = p.theta;
+  camState.sphericalGoal.theta = shortestTheta(camState.spherical.theta, p.theta);
   camState.isTweening = true;
 
   document.querySelectorAll(".cam-btn").forEach(btn => {
@@ -3906,7 +3924,7 @@ window.__vicRefreshTruckQtyViews = function () {
   if (typeof window.__vicRefreshOpenScanSheet === "function") window.__vicRefreshOpenScanSheet();
   if (heatMapActive) computeTruckHeatMap();
 };
-function gotoLoc(id) { closeCatalog(); if (drawers[id]) { selectDrawerLoc(id); return; } openInspector(id); goToCameraPreset(id.startsWith("CL") ? "closet" : "bulkhead"); }
+function gotoLoc(id) { closeCatalog(); if (drawers[id]) { selectDrawerLoc(id, true); return; } openInspector(id); goToCameraPreset(id.startsWith("CL") ? "closet" : "bulkhead"); }
 
 $("open-catalog-btn").onclick = () => { renderCatalog(); $("catalog").classList.remove("hidden"); };
 $("cat-close").onclick = closeCatalog;
@@ -4135,7 +4153,7 @@ function openTruckBarcodeScanner() {
         searchMatches.add(locId);
         if (locId === "BOOK") { openBook(); return true; }
         if (locId.startsWith("CL")) toggleClosetDoors(true);
-        if (drawers[locId]) selectDrawerLoc(locId);
+        if (drawers[locId]) selectDrawerLoc(locId, true);
         else { openInspector(locId); goToCameraPreset(locId.startsWith("CL") ? "closet" : "bulkhead"); }
         return true;
       }
