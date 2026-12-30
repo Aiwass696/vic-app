@@ -213,6 +213,7 @@
       padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px) 8px;
       background: var(--surface); border-top: 1px solid var(--border); z-index: 50;
     }
+    .bottom-dock.dock-hidden { display: none !important; }
     .dock-btn {
       position: relative; border: none; background: transparent; color: var(--muted);
       border-radius: 10px; padding: 5px 4px; display: flex; flex-direction: column;
@@ -554,8 +555,14 @@
       }
     }
 
+    function setDockHidden(hidden) {
+      const d = document.querySelector('.bottom-dock');
+      if (d) d.classList.toggle('dock-hidden', !!hidden);
+    }
+
     function switchSpace(key, force = false) {
       if (!SPACES[key]) key = 'truck';
+      setDockHidden(false);
       openTab('3d');
       if (!force && activeSpace === key) return;
       const wasEmpty = !activeSpace;
@@ -588,6 +595,7 @@
     // Tab Navigation
     function openTab(tab) {
       activeTab = tab;
+      if (tab !== '3d') setDockHidden(false);
       ['search', 'restock', 'tools', 'forms'].forEach((p) => {
         document.getElementById('panel-' + p).classList.toggle('open', p === tab);
       });
@@ -1522,6 +1530,8 @@
           source: 'Shop 133 Direct Edit (#' + msg.payload.no + ')'
         });
         toast(`Updated Shop 133 #${msg.payload.no} → Qty ${msg.payload.qty}`);
+      } else if (msg.type === 'SET_WALK_MODE') {
+        setDockHidden(!!msg.payload);
       } else if (msg.type === 'SPACE_READY') {
         postToSpace('SET_OUTDOOR', document.body.classList.contains('outdoor'));
         if (msg.payload && msg.payload.space === 'shop133') {

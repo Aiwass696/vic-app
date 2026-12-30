@@ -397,6 +397,7 @@ function enterWalkMode(x,z,yaw,pitch,rowNum){
   walkHud.style.display='flex';
   if(typeof window.__shopSetTopHidden==='function')window.__shopSetTopHidden(true);
   if(typeof setLegVisible==='function')setLegVisible(false);
+  if(window.parent&&window.parent!==window){try{window.parent.postMessage({__vicPro:true,space:'shop133',type:'SET_WALK_MODE',payload:true},'*')}catch(_){}}
 }
 function exitWalkMode(){
   if(!fpMode)return;
@@ -407,6 +408,7 @@ function exitWalkMode(){
   bAisleBtn.textContent='🚶 Walk Aisles';
   walkHud.style.display='none';
   if(typeof window.__shopSetTopHidden==='function')window.__shopSetTopHidden(false);
+  if(window.parent&&window.parent!==window){try{window.parent.postMessage({__vicPro:true,space:'shop133',type:'SET_WALK_MODE',payload:false},'*')}catch(_){}}
 }
 function jumpToAisle(n){
   // Stand a comfortable step back from the bins facing straight at the inventory in that row!
