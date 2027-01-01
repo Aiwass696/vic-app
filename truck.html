@@ -594,6 +594,9 @@ window.showTruckLoadError = function (error) {
     <button id="truck-scan-btn" class="px-3 py-2 rounded-2xl text-xs font-bold bg-sky-600/95 hover:bg-sky-500 text-white border border-sky-400/70 shadow-2xl transition">
       📷 Scan Part
     </button>
+    <button id="truck-voice-btn" class="px-3 py-2 rounded-2xl text-xs font-bold bg-indigo-600/95 hover:bg-indigo-500 text-white border border-indigo-400/70 shadow-2xl transition" title="Hands-Free Voice Lookup & Quick Count">
+      🎙️ Voice
+    </button>
     <button id="toggle-closet-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-amber-300 border border-slate-700/80 shadow-2xl transition">
       Open Closet
     </button>
@@ -617,6 +620,7 @@ window.showTruckLoadError = function (error) {
     <button id="open-catalog-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-slate-200 border border-slate-700/80 shadow-2xl transition text-emerald-300">Photo Catalog</button>
     <button id="studio-look-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-amber-600/90 hover:bg-amber-500 text-white border border-amber-400/70 shadow-2xl transition">Studio 3D: Pro</button>
     <button id="heatmap-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-emerald-300 border border-slate-700/80 shadow-2xl transition">🔥 Heat Map</button>
+    <button id="burn-lens-btn" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-orange-300 border border-slate-700/80 shadow-2xl transition">📊 Burn Lens</button>
     <button id="xray-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-sky-300 border border-slate-700/80 shadow-2xl transition">👁️ X-Ray: Off</button>
     <button id="glb-model-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-violet-300 border border-slate-700/80 shadow-2xl transition">📦 3D Scan / GLB</button>
  <button id="toggle-walls-btn" class="px-3 py-2 rounded-2xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-slate-200 border border-slate-700/80 shadow-2xl transition">Walls: Auto-hide</button>
@@ -640,6 +644,15 @@ window.showTruckLoadError = function (error) {
   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Stocked (3+)</span>
   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Low (1–2)</span>
   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Out / Restock</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span>Open Slot</span>
+</div>
+
+<!-- Live 3D Burn-Rate Lens Legend Pill -->
+<div id="burn-legend" class="hidden fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2.5 bg-slate-950/92 backdrop-blur-md border border-orange-500/70 rounded-2xl px-3.5 py-2 text-[11px] text-slate-200 shadow-2xl">
+  <span class="font-bold text-orange-300">📊 3D Burn-Rate Lens</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>Hot Fast-Mover</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Moderate Pulls</span>
+  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>Quiet / Untouched</span>
   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span>Open Slot</span>
 </div>
 
@@ -3547,6 +3560,42 @@ const ttPreview = document.getElementById("tt-preview");
 
 let heatMapActive = false;
 let heatMapCache = {};
+let burnLensActive = false;
+let burnLensCache = {};
+
+function computeTruckBurnMap() {
+  burnLensCache = {};
+  let usageMap = {};
+  try { usageMap = JSON.parse(localStorage.getItem("vic_pro_usage_v1") || "{}") || {}; } catch (_) {}
+  const norm = (window.VIC3DPro && window.VIC3DPro.normCode) || (v => String(v || "").replace(/[\s\-]/g, "").toLowerCase());
+  Object.keys(locMap).forEach(id => {
+    const d = DATA[id];
+    if (!d || d.status === "open" || !Array.isArray(d.groups) || !d.groups.length) {
+      burnLensCache[id] = { hex: 0x334155, intensity: 0.20 };
+      return;
+    }
+    let hasParts = false, totalQty = 0, pulls = 0;
+    d.groups.forEach(g => (g[1] || []).forEach(line => {
+      const pk = partKey(line);
+      if (!pk || String(pk).startsWith("BULK_") || /\.pdf\b|\.html\b|^Open\s+[—-]/i.test(line)) return;
+      hasParts = true;
+      const map3 = window.V10_THREE_ID_MAP && window.V10_THREE_ID_MAP[pk];
+      const keys = [norm(pk), map3 && norm(map3.mat1500), map3 && norm(map3.id3500)].filter(Boolean);
+      for (const k of keys) {
+        if (usageMap[k]) {
+          totalQty += Number(usageMap[k].totalQty || 0);
+          pulls += Number(usageMap[k].pulls || 0);
+          break;
+        }
+      }
+    }));
+    if (!hasParts) burnLensCache[id] = { hex: 0x334155, intensity: 0.20 };
+    else if (totalQty >= 5 || pulls >= 2) burnLensCache[id] = { hex: 0xf97316, intensity: 0.72 };
+    else if (pulls >= 1 || totalQty >= 1) burnLensCache[id] = { hex: 0xfbbf24, intensity: 0.56 };
+    else burnLensCache[id] = { hex: 0x0ea5e9, intensity: 0.36 };
+  });
+}
+
 function computeTruckHeatMap() {
   heatMapCache = {};
   const needed = (window.VIC3DPro && window.VIC3DPro.restock) ? window.VIC3DPro.restock.getNeededSet() : new Set();
@@ -3591,6 +3640,9 @@ function updateHighlights(timeSec) {
     } else if (searchMatches.has(id)) {
       mat.emissive.setHex(0x10b981);
       mat.emissiveIntensity = 0.35 + 0.45 * pulse;
+    } else if (burnLensActive && burnLensCache[id]) {
+      mat.emissive.setHex(burnLensCache[id].hex);
+      mat.emissiveIntensity = burnLensCache[id].intensity;
     } else if (heatMapActive && heatMapCache[id]) {
       mat.emissive.setHex(heatMapCache[id].hex);
       mat.emissiveIntensity = heatMapCache[id].intensity;
@@ -4108,8 +4160,16 @@ animate();
 // VIC PRO 3D UPGRADES: HEAT MAP, X-RAY CUTAWAY, GLB SCAN LOADER & iOS SCANNER
 // ============================================================================
 function findTruckLocByBarcode(rawCode) {
+  const raw = String(rawCode || "").trim();
+  if (!raw) return null;
+  // Handle physical VIC Pro QR Drawer/Closet Stickers (?loc=B1 or VIC:LOC:B1)
+  const qrLocMatch = raw.match(/[?&]loc=([A-Za-z0-9_]+)|VIC:LOC:([A-Za-z0-9_]+)/i);
+  if (qrLocMatch) {
+    const targetLoc = (qrLocMatch[1] || qrLocMatch[2] || "").toUpperCase();
+    if (DATA[targetLoc]) return targetLoc;
+  }
   const norm = (window.VIC3DPro && window.VIC3DPro.normCode) || (v => String(v || "").replace(/[\s\-]/g, "").toLowerCase());
-  const c = norm(rawCode);
+  const c = norm(raw);
   if (!c) return null;
   // Expand via V10_THREE_ID_MAP (match old part #, 1500 matl #, or 3500 CCP #)
   const candidates = new Set([c]);
@@ -4171,22 +4231,68 @@ function openTruckBarcodeScanner() {
   });
 }
 
+let setTruckBurnLens = () => {};
+
 (function wireTruck3DProToolbar() {
   const scanBtn = document.getElementById("truck-scan-btn");
   if (scanBtn) scanBtn.addEventListener("click", openTruckBarcodeScanner);
 
+  const voiceBtn = document.getElementById("truck-voice-btn");
+  if (voiceBtn) {
+    voiceBtn.addEventListener("click", () => {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ __vicPro: true, space: "truck", type: "OPEN_VOICE" }, "*"); } catch (_) {}
+      } else {
+        const s = document.getElementById("search-input");
+        if (s) s.focus();
+      }
+    });
+  }
+
   const heatBtn = document.getElementById("heatmap-btn");
   const heatLeg = document.getElementById("heatmap-legend");
-  if (heatBtn) {
-    heatBtn.addEventListener("click", () => {
-      heatMapActive = !heatMapActive;
-      if (heatMapActive) computeTruckHeatMap();
-      if (heatLeg) heatLeg.classList.toggle("hidden", !heatMapActive);
+  const burnBtn = document.getElementById("burn-lens-btn");
+  const burnLeg = document.getElementById("burn-legend");
+
+  function syncLensUI() {
+    if (heatLeg) heatLeg.classList.toggle("hidden", !heatMapActive);
+    if (burnLeg) burnLeg.classList.toggle("hidden", !burnLensActive);
+    if (heatBtn) {
       heatBtn.textContent = heatMapActive ? "🔥 Heat Map: ON" : "🔥 Heat Map";
       heatBtn.className = heatMapActive
         ? "px-3 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 shadow-2xl transition"
         : "px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-emerald-300 border border-slate-700/80 shadow-2xl transition";
+    }
+    if (burnBtn) {
+      burnBtn.textContent = burnLensActive ? "📊 Burn Lens: ON" : "📊 Burn Lens";
+      burnBtn.className = burnLensActive
+        ? "px-3 py-2 rounded-2xl text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white border border-orange-400 shadow-2xl transition"
+        : "px-3 py-2 rounded-2xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 backdrop-blur-md text-orange-300 border border-slate-700/80 shadow-2xl transition";
+    }
+  }
+
+  setTruckBurnLens = (on) => {
+    burnLensActive = !!on;
+    if (burnLensActive) {
+      heatMapActive = false;
+      computeTruckBurnMap();
+    }
+    syncLensUI();
+  };
+
+  if (heatBtn) {
+    heatBtn.addEventListener("click", () => {
+      heatMapActive = !heatMapActive;
+      if (heatMapActive) {
+        burnLensActive = false;
+        computeTruckHeatMap();
+      }
+      syncLensUI();
     });
+  }
+
+  if (burnBtn) {
+    burnBtn.addEventListener("click", () => setTruckBurnLens(!burnLensActive));
   }
 
   const xrayBtn = document.getElementById("xray-btn");
@@ -4223,6 +4329,7 @@ function openTruckBarcodeScanner() {
 
     window.truckAPI = {
       openBarcodeScanner: openTruckBarcodeScanner,
+      setBurnLens: (on) => setTruckBurnLens(on),
       locations() {
         return Object.keys(DATA).filter(id => id !== "BOOK").map(id => ({
           id, title: DATA[id].title, sub: DATA[id].sub, status: DATA[id].status,

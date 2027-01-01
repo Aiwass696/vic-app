@@ -80,6 +80,17 @@
         }
       }
     } else if (SPACE === 'shop133') {
+      if (payload.cat) {
+        const legEl = document.getElementById('leg');
+        if (legEl) {
+          const targetCat = String(payload.cat).trim().toLowerCase();
+          const hitDiv = Array.from(legEl.children).find((el) => el._c && String(el._c).trim().toLowerCase() === targetCat);
+          if (hitDiv) {
+            hitDiv.click();
+            return;
+          }
+        }
+      }
       const no = String(payload.partNo || payload.query || '').trim();
       if (no && typeof window.parts !== 'undefined' && Array.isArray(window.parts)) {
         const hit = window.parts.find((p) => p.no === no || p.old === no || p.ccp === no)
@@ -312,6 +323,11 @@
         break;
       case 'SET_OUTDOOR':
         setOutdoorMode(msg.payload);
+        break;
+      case 'SET_BURN_LENS':
+        if (SPACE === 'truck' && window.truckAPI && typeof window.truckAPI.setBurnLens === 'function') {
+          window.truckAPI.setBurnLens(!!msg.payload);
+        }
         break;
       case 'OPEN_SCANNER':
         openScanner();

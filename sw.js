@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vic-app-v13-pro-cloud-r31';
+const CACHE_NAME = 'vic-app-v13-pro-cloud-r32';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const CORE_ASSETS = [
   './vic-live-qty.js',
   './vic-space-bridge.js',
   './vic-3d-pro.js',
+  './vic-field-pro.js',
+  './vendor/qrcode.min.js',
   './vendor/GLTFLoader.js',
   './vendor/zxing.min.js',
   './vendor/pdf-lib.min.js',

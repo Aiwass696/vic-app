@@ -16,6 +16,8 @@
   <script src="./vendor/pdf.min.js"></script>
   <script src="./vic-cloud.js"></script>
   <script src="./vic-importer.js"></script>
+  <script src="./vendor/qrcode.min.js"></script>
+  <script src="./vic-field-pro.js"></script>
   <style>
     :root {
       --bg: #090d14;
@@ -269,6 +271,7 @@
       </button>
 
       <div class="top-actions">
+        <button id="btn-voice" class="icon-btn" type="button" title="Hands-Free Voice Lookup &amp; Quick Count" onclick="launchVoiceAssistant()">🎙️</button>
         <button id="sync-pill" class="sync-pill" type="button" onclick="openSyncModal()">
           <span id="sync-dot" class="dot"></span>
           <span id="sync-label">Cloud Sync</span>
@@ -335,18 +338,23 @@
         </div>
       </section>
 
-      <!-- PANEL 3: FIELD TOOLS (PHOTO SWEEPER + GUIDED CYCLE COUNT) -->
+      <!-- PANEL 3: FIELD TOOLS (PAR LEVELS, JOB PULL, BURN RATE, QR LABELS, SLOC IMPORT, PHOTO SWEEPER, CYCLE COUNT) -->
       <section id="panel-tools" class="panel" aria-label="Field Tools">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">🛠️ Pro Field Tools</h2>
-            <div class="panel-sub">100% Local SLOC Importer (Excel / Apple Notes PDF) · Photo Sweeper · Cycle Count</div>
+            <div class="panel-sub">Par Levels · Job Pull · Burn Rate · QR Labels · SLOC Import · Photo Sweeper · Guided Audit</div>
           </div>
           <div class="chip-row">
-            <button class="chip active" id="tool-tab-import" onclick="setToolSub('import')">📥 SLOC Import</button>
+            <button class="chip active" id="tool-tab-par" onclick="setToolSub('par')">🎯 Par Levels</button>
+            <button class="chip" id="tool-tab-job" onclick="setToolSub('job')">🔧 Job Pull</button>
+            <button class="chip" id="tool-tab-burn" onclick="setToolSub('burn')">🔥 Burn Rate</button>
+            <button class="chip" id="tool-tab-qr" onclick="setToolSub('qr')">🏷️ QR Labels</button>
+            <button class="chip" id="tool-tab-import" onclick="setToolSub('import')">📥 SLOC Import</button>
             <button class="chip" id="tool-tab-photos" onclick="setToolSub('photos')">📷 Photo Sweeper</button>
             <button class="chip" id="tool-tab-cycle" onclick="setToolSub('cycle')">📋 Cycle Count</button>
             <button class="btn sm primary" onclick="launchActiveScanner()">🔍 Barcode Scan</button>
+            <button class="btn sm" onclick="launchVoiceAssistant()">🎙️ Voice</button>
           </div>
         </div>
         <div class="panel-body" id="tools-body"></div>
@@ -447,10 +455,11 @@
     let activeTab = '3d';
     let loadTimer = null;
     let pendingFocus = null;
+    let pendingBurnLens = false;
     let catalog = { truck: [], shop133: [], truckLocations: [] };
     let searchFilter = 'all';
     let restockFilter = 'open';
-    let toolSub = 'import';
+    let toolSub = 'par';
     let formsSub = 'new';
     let cycleScope = 'B1';
     let cycleCounts = {};
@@ -850,14 +859,136 @@
       toast('Added to Restock Pull List');
     }
 
-    // ---------------- FIELD TOOLS (SLOC IMPORT + PHOTO SWEEPER + CYCLE COUNT) ----------------
+    // ---------------- FIELD TOOLS (PAR, JOB PULL, BURN RATE, QR LABELS, SLOC IMPORT, PHOTO SWEEPER, GUIDED AUDIT) ----------------
     function setToolSub(sub) {
       toolSub = sub;
-      ['import', 'photos', 'cycle'].forEach((s) => {
+      ['par', 'job', 'burn', 'qr', 'import', 'photos', 'cycle'].forEach((s) => {
         const el = document.getElementById('tool-tab-' + s);
         if (el) el.classList.toggle('active', s === sub);
       });
       renderTools();
+    }
+
+    function applyTruckQtyDirect(item, nextQty, sourceLabel) {
+      const q = Math.max(0, Math.round(Number(nextQty) || 0));
+      window.VICCloud.applySlocCounts('truck', [{
+        key: item.no || item.sap,
+        sap: item.sap || '',
+        old: item.no || '',
+        qty: q,
+        desc: item.desc || ''
+      }], {
+        date: new Date().toISOString().slice(0, 10),
+        source: sourceLabel || ('Field Pro (#' + (item.no || item.sap) + ')')
+      });
+      return q;
+    }
+
+    function jumpToItem(space, partNo, location) {
+      locateIn3D(space || 'truck', { location: location || '', partNo: partNo || '' });
+    }
+
+    function activateTruckBurnLens() {
+      openTab('3d');
+      if (activeSpace === 'truck') {
+        postToSpace('SET_BURN_LENS', true);
+      } else {
+        pendingBurnLens = true;
+        switchSpace('truck');
+      }
+      toast('📊 3D Burn-Rate Lens activated on Truck');
+    }
+
+    function launchVoiceAssistant() {
+      if (!window.VICFieldPro || !window.VICFieldPro.openVoiceModal) {
+        toast('Voice module not ready yet');
+        return;
+      }
+      window.VICFieldPro.openVoiceModal({
+        onCommand(cmd) {
+          if (!cmd) return 'Sorry, I did not catch that.';
+          if (cmd.intent === 'open_loc') {
+            locateIn3D('truck', { location: cmd.loc });
+            return `Opening Truck ${cmd.loc}.`;
+          }
+          const hit = window.VICFieldPro.findBestItem(cmd.query, catalog);
+          if (!hit) {
+            return `No part matched "${cmd.query}". Try a part number or drawer name.`;
+          }
+          const isTruck = hit.space === 'truck';
+          const curQty = isTruck ? effectiveTruckQty(hit) : effectiveShopQty(hit);
+
+          if (cmd.intent === 'find') {
+            locateIn3D(hit.space, { location: hit.location, partNo: hit.no });
+            const qtyTxt = (curQty !== null && curQty !== undefined) ? `, quantity ${curQty}` : '';
+            return `${hit.desc} is in ${isTruck ? 'Truck ' : 'Shop 133 '}${hit.location}${qtyTxt}.`;
+          }
+
+          if (cmd.intent === 'restock') {
+            const qtyNeed = Math.max(1, Number(cmd.qty) || 1);
+            window.VICCloud.addRestockItem({
+              part_number: hit.shop133No || hit.sap || hit.no,
+              description: hit.desc,
+              from_space: 'shop133',
+              from_location: hit.shop133Loc || (isTruck ? 'Check Shop 133' : hit.location),
+              to_space: 'truck',
+              to_location: isTruck ? hit.location : 'Truck',
+              qty_needed: qtyNeed,
+              priority: curQty === 0 ? 'urgent' : 'normal',
+              notes: 'Voice restock request'
+            });
+            updateBadges();
+            toast(`Queued ×${qtyNeed} #${hit.no} for Shop 133 restock`);
+            return `Queued ${qtyNeed} of ${hit.desc} into the Shop 133 Pick-List.`;
+          }
+
+          // Stock mutation commands (prefer Truck record if Shop item was matched)
+          let target = hit;
+          if (!isTruck) {
+            const truckHit = (catalog.truck || []).find((t) =>
+              t.no === hit.no || t.sap === hit.no || t.shop133No === hit.no || (hit.old && t.no === hit.old)
+            );
+            if (truckHit) target = truckHit;
+          }
+          if (target.space !== 'truck') {
+            locateIn3D('shop133', { location: target.location, partNo: target.no });
+            return `${target.desc} is in Shop 133 ${target.location}, quantity ${effectiveShopQty(target)}.`;
+          }
+
+          const base = Number(effectiveTruckQty(target)) || 0;
+          if (cmd.intent === 'deduct') {
+            const activeJob = window.VICFieldPro.getActiveJob();
+            if (activeJob) {
+              const res = window.VICFieldPro.pullPartForJob(target, cmd.qty, effectiveTruckQty, applyTruckQtyDirect);
+              toast(`Pulled ×${cmd.qty} #${target.no} onto ${activeJob.account}`);
+              if (activeTab === 'tools') renderTools();
+              return `Logged ${cmd.qty} of ${target.desc} to ${activeJob.account}. ${res.nextQty} left in ${target.location}.`;
+            }
+            const next = Math.max(0, base - cmd.qty);
+            applyTruckQtyDirect(target, next, `Voice Used -${cmd.qty}`);
+            window.VICFieldPro.recordUsage(target, cmd.qty);
+            toast(`Deducted ×${cmd.qty} #${target.no} → ${next} left`);
+            if (activeTab === 'tools') renderTools();
+            return `Deducted ${cmd.qty} of ${target.desc} from ${target.location}. ${next} remaining.`;
+          }
+          if (cmd.intent === 'add_qty') {
+            const next = base + cmd.qty;
+            applyTruckQtyDirect(target, next, `Voice Added +${cmd.qty}`);
+            toast(`Added +${cmd.qty} #${target.no} → ${next} on hand`);
+            if (activeTab === 'tools') renderTools();
+            return `Added ${cmd.qty} to ${target.desc} in ${target.location}. Now ${next} on hand.`;
+          }
+          if (cmd.intent === 'set_qty') {
+            const next = Math.max(0, cmd.qty);
+            applyTruckQtyDirect(target, next, `Voice Set Qty ${next}`);
+            if (next < base) window.VICFieldPro.recordUsage(target, base - next);
+            toast(`Set #${target.no} → ${next}`);
+            if (activeTab === 'tools') renderTools();
+            return `Set ${target.desc} in ${target.location} to ${next}.`;
+          }
+          return `Found ${target.desc} in ${target.location}.`;
+        }
+      });
     }
 
     function launchActiveScanner() {
@@ -867,6 +998,39 @@
 
     function renderTools() {
       const body = document.getElementById('tools-body');
+      if (toolSub === 'par' && window.VICFieldPro) {
+        window.VICFieldPro.renderParTab(body, {
+          catalog,
+          effectiveTruckQty,
+          toast,
+          rerender: () => { updateBadges(); renderTools(); },
+          jumpToItem
+        });
+        return;
+      }
+      if (toolSub === 'job' && window.VICFieldPro) {
+        window.VICFieldPro.renderJobTab(body, {
+          catalog,
+          effectiveTruckQty,
+          applyTruckQty: applyTruckQtyDirect,
+          toast,
+          rerender: () => { updateBadges(); renderTools(); }
+        });
+        return;
+      }
+      if (toolSub === 'burn' && window.VICFieldPro) {
+        window.VICFieldPro.renderBurnTab(body, {
+          catalog,
+          effectiveTruckQty,
+          jumpToItem,
+          activateBurnLens: activateTruckBurnLens
+        });
+        return;
+      }
+      if (toolSub === 'qr' && window.VICFieldPro) {
+        window.VICFieldPro.renderQrTab(body, { catalog });
+        return;
+      }
       if (toolSub === 'import') {
         const slocMeta = window.VICCloud.getState().slocMeta || { date: '2026-12-19', source: 'December_19_Accurate.xlsx' };
         const truckParts = (catalog.truck || []).filter((x) => effectiveTruckQty(x) !== null || x.needsVerify);
@@ -1017,6 +1181,7 @@
           : (catalog.shop133 || []).filter((x) => x.cat === key);
 
         body.innerHTML = `
+          <div id="guided-audit-host"></div>
           <div class="card">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
               <select class="select" style="max-width:420px;" onchange="cycleScope=this.value;renderTools()">
@@ -1053,6 +1218,17 @@
             `;
           }).join('')}
         `;
+        const gaHost = document.getElementById('guided-audit-host');
+        if (gaHost && window.VICFieldPro && window.VICFieldPro.renderGuidedAuditCard) {
+          window.VICFieldPro.renderGuidedAuditCard(gaHost, {
+            catalog,
+            effectiveTruckQty,
+            applyTruckQty: applyTruckQtyDirect,
+            toast,
+            rerender: renderTools,
+            jumpToItem
+          });
+        }
       }
     }
 
@@ -1508,6 +1684,16 @@
         window.VICCloud.pushSpaceSnapshot('truck', msg.payload);
         toast('Truck database snapshot pushed to Supabase!');
       } else if (msg.type === 'TRUCK_QTY_CHANGED' && msg.payload) {
+        const matchItem = (catalog.truck || []).find((x) =>
+          (msg.payload.old && x.no === msg.payload.old) ||
+          (msg.payload.key && x.no === msg.payload.key) ||
+          (msg.payload.sap && x.sap === msg.payload.sap)
+        );
+        const prevQty = matchItem ? Number(effectiveTruckQty(matchItem)) : null;
+        const nextQty = Number(msg.payload.qty);
+        if (window.VICFieldPro && prevQty !== null && !Number.isNaN(prevQty) && !Number.isNaN(nextQty) && nextQty < prevQty) {
+          window.VICFieldPro.recordUsage(matchItem || { no: msg.payload.old || msg.payload.key, sap: msg.payload.sap, desc: msg.payload.desc }, prevQty - nextQty);
+        }
         window.VICCloud.applySlocCounts('truck', [{
           key: msg.payload.key || msg.payload.sap,
           sap: msg.payload.sap || '',
@@ -1519,6 +1705,8 @@
           source: 'Direct Edit (#' + (msg.payload.old || msg.payload.key || msg.payload.sap) + ')'
         });
         toast(`Updated #${msg.payload.old || msg.payload.key} → Qty ${msg.payload.qty}`);
+      } else if (msg.type === 'OPEN_VOICE') {
+        launchVoiceAssistant();
       } else if (msg.type === 'SHOP133_QTY_CHANGED' && msg.payload) {
         window.VICCloud.applySlocCounts('shop133', [{
           key: msg.payload.no,
@@ -1538,6 +1726,15 @@
           postToSpace('APPLY_SHOP_QTY', window.VICCloud.getState().shopQtyOverrides);
         } else if (msg.payload && msg.payload.space === 'truck') {
           syncTruckBaselineToIframe(false);
+          if (pendingBurnLens) {
+            pendingBurnLens = false;
+            setTimeout(() => postToSpace('SET_BURN_LENS', true), 260);
+          }
+        }
+        if (pendingFocus) {
+          const pf = pendingFocus;
+          pendingFocus = null;
+          setTimeout(() => postToSpace('FOCUS_TARGET', pf), 280);
         }
       }
     });
@@ -1579,14 +1776,31 @@
       }
     });
 
-    // Boot
+    // Boot (+ Physical QR Sticker Deep-Link Support: ?space=truck&loc=B1 or ?space=shop133&cat=...)
     if (localStorage.getItem(OUTDOOR_KEY) === '1') toggleOutdoor(true);
     window.VICCloud.boot();
     updateBadges();
     loadCatalog();
 
+    const urlParams = new URLSearchParams(location.search);
+    const qrSpace = urlParams.get('space');
+    const qrLoc = urlParams.get('loc');
+    const qrCat = urlParams.get('cat');
+    const qrPart = urlParams.get('part');
     const saved = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; } })();
-    switchSpace(SPACES[saved] ? saved : 'truck', true);
+
+    let initialSpace = SPACES[saved] ? saved : 'truck';
+    if (qrSpace && SPACES[qrSpace]) initialSpace = qrSpace;
+    else if (qrCat) initialSpace = 'shop133';
+    else if (qrLoc) initialSpace = 'truck';
+
+    if (qrLoc || qrCat || qrPart) {
+      pendingFocus = { location: qrLoc || '', cat: qrCat || '', partNo: qrPart || '' };
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      setTimeout(() => toast(`🏷️ QR opened ${qrLoc || qrCat || qrPart}`), 500);
+    }
+
+    switchSpace(initialSpace, true);
   </script>
 </body>
 </html>
